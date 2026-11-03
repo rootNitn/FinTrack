@@ -1,0 +1,73 @@
+<app-page-header title="Habit Planner">
+  <button mat-flat-button (click)="open()" [disabled]="busy()"><mat-icon>add</mat-icon> Add habit</button>
+</app-page-header>
+
+<div class="month-toolbar">
+  <div class="month-controls">
+    <button mat-icon-button (click)="moveMonth(-1)" [disabled]="busy()" matTooltip="Previous month" aria-label="Previous month"><mat-icon>chevron_left</mat-icon></button>
+    <label class="month-picker"><span class="sr-only">Month</span><input type="month" aria-label="Month" [ngModel]="month()" (ngModelChange)="selectMonth($event)" [disabled]="busy()"></label>
+    <button mat-icon-button (click)="moveMonth(1)" [disabled]="busy()" matTooltip="Next month" aria-label="Next month"><mat-icon>chevron_right</mat-icon></button>
+  </div>
+  <button mat-button (click)="selectMonth(today.slice(0, 7))" [disabled]="busy() || month() === today.slice(0, 7)"><mat-icon>today</mat-icon> This month</button>
+</div>
+
+@if (loading()) {
+  <p role="status" class="py-12 text-center">Loading habits...</p>
+} @else if (failed()) {
+  <div role="alert" class="py-12 text-center"><p>Habits could not be loaded.</p><button mat-button (click)="load()"><mat-icon>refresh</mat-icon> Retry</button></div>
+} @else {
+  <section class="habit-summary" aria-label="Monthly habit progress">
+    <div><span class="summary-label">Daily habits</span><strong>{{ habits().length }}</strong></div>
+    <div><span class="summary-label">Completed</span><strong>{{ completedCount() }} <span class="summary-denominator">/ {{ availableCount() }}</span></strong></div>
+    <div><span class="summary-label">{{ monthLabel() }}</span><strong class="completion-total">{{ completionPercent() === null ? '-' : completionPercent() + '%' }}</strong></div>
+  </section>
+
+  @if (habits().length) {
+    <div class="habit-grid-scroll" tabindex="0" role="region" [attr.aria-label]="monthLabel() + ' habit tracking grid'">
+      <table class="habit-grid">
+        <caption class="sr-only">Daily habits and completion dates for {{ monthLabel() }}</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="habit-column"><span>Daily habit</span><small>Target</small></th>
+            @for (day of days(); track day.date) {
+              <th scope="col" class="day-heading" [class.today]="day.date === today" [class.weekend]="day.weekend" [attr.aria-label]="day.label"><span>{{ day.weekday }}</span><strong>{{ day.number }}</strong></th>
+            }
+            <th scope="col" class="progress-column">Done</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (habit of habits(); track habit.id) {
+            <tr>
+              <th scope="row" class="habit-column">
+                <div class="habit-title-row">
+                  <div class="habit-copy"><span class="habit-name">{{ habit.name }}</span><small>{{ habit.target || 'Daily' }}</small></div>
+                  <button mat-icon-button class="habit-menu" [matMenuTriggerFor]="habitMenu" [disabled]="busy()" [attr.aria-label]="'Options for ' + habit.name" matTooltip="Habit options"><mat-icon>more_vert</mat-icon></button>
+                  <mat-menu #habitMenu="matMenu">
+                    <button mat-menu-item (click)="open(habit)"><mat-icon>edit</mat-icon><span>Edit habit</span></button>
+                    <button mat-menu-item (click)="remove(habit)"><mat-icon>delete_outline</mat-icon><span>Delete habit</span></button>
+                  </mat-menu>
+                </div>
+              </th>
+              @for (day of days(); track day.date) {
+                <td class="day-cell" [class.today]="day.date === today" [class.weekend]="day.weekend">
+                  <button type="button" role="checkbox" class="habit-check" [class.checked]="habit.completedDates.includes(day.date)"
+                    [attr.aria-checked]="habit.completedDates.includes(day.date)" [attr.data-date]="day.date"
+                    [attr.aria-label]="habit.name + ', ' + day.label"
+                    [attr.aria-busy]="saving().has(habit.id + ':' + day.date)"
+                    [disabled]="day.date > today || day.date < habit.startDate || saving().has(habit.id + ':' + day.date) || deleting()"
+                    (click)="toggle(habit, day.date)">
+                    @if (habit.completedDates.includes(day.date)) { <mat-icon>check</mat-icon> }
+                    @else if (day.date > today || day.date < habit.startDate) { <span aria-hidden="true">-</span> }
+                  </button>
+                </td>
+              }
+              <td class="progress-column"><span class="row-total">{{ habit.completedDates.length }}</span><span class="row-possible"> / {{ eligibleDays(habit) }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty-habits"><mat-icon aria-hidden="true">checklist</mat-icon><p>No daily habits yet.</p><button mat-stroked-button (click)="open()"><mat-icon>add</mat-icon> Add habit</button></div>
+  }
+}

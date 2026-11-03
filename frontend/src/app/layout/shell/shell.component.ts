@@ -67,6 +67,7 @@ export class ShellComponent {
   readonly financeLinks: MobileNavLink[] = [
     { label: 'Expenses', icon: 'payments', route: '/expenses' },
     { label: 'Income', icon: 'attach_money', route: '/income' },
+    { label: 'Lent & Borrowed', icon: 'swap_horiz', route: '/money-tracker' },
     { label: 'Transactions', icon: 'receipt_long', route: '/transactions' },
     { label: 'Bank accounts', icon: 'account_balance', route: '/banks' },
     { label: 'Cards', icon: 'credit_card', route: '/credit-cards' },
@@ -76,6 +77,7 @@ export class ShellComponent {
     { label: 'Investments', icon: 'trending_up', route: '/investments' },
   ];
   readonly moreLinks: MobileNavLink[] = [
+    { label: 'Habit Planner', icon: 'checklist', route: '/habits' },
     { label: 'Notifications', icon: 'notifications', route: '/notifications' },
     { label: 'Profile', icon: 'person', route: '/profile' },
     { label: 'Settings', icon: 'settings', route: '/settings' },

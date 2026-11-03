@@ -38,6 +38,7 @@ const NAV_ENTRIES: NavEntry[] = [
       { label: 'Transactions', icon: 'receipt_long', route: '/transactions' },
       { label: 'Expenses', icon: 'payments', route: '/expenses' },
       { label: 'Income', icon: 'attach_money', route: '/income' },
+      { label: 'Lent & Borrowed', icon: 'swap_horiz', route: '/money-tracker' },
       { label: 'Bank Accounts', icon: 'account_balance', route: '/banks' },
       { label: 'Credit Cards', icon: 'credit_card', route: '/credit-cards' },
       { label: 'Business Finance', icon: 'storefront', route: '/business' },
@@ -65,6 +66,7 @@ const NAV_ENTRIES: NavEntry[] = [
     icon: 'event_note',
     children: [
       { label: 'Goals', icon: 'flag', route: '/goals' },
+      { label: 'Habit Planner', icon: 'checklist', route: '/habits' },
       { label: 'Upcoming Bills', icon: 'event', route: '/upcoming-bills' },
       { label: 'Calendar', icon: 'calendar_month', route: '/calendar' },
       { label: 'Family Members', icon: 'group', route: '/family-members' },

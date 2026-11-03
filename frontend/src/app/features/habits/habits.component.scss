@@ -1,0 +1,69 @@
+:host {
+  display: block;
+  min-width: 0;
+  padding-bottom: 6rem;
+  --habit-surface: #fff;
+  --habit-border: #e2e5e9;
+  --habit-muted: #657079;
+  --habit-today: #edf8f3;
+  --habit-weekend: #f7f8fa;
+}
+
+:host-context(.dark) {
+  --habit-surface: #202328;
+  --habit-border: #42464d;
+  --habit-muted: #aab2b8;
+  --habit-today: #233d33;
+  --habit-weekend: #292c31;
+}
+
+.month-toolbar, .month-controls { display: flex; align-items: center; gap: .25rem; }
+.month-toolbar { justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.month-picker input { width: 10.5rem; padding: .5rem; border: 1px solid var(--habit-border); border-radius: 6px; background: var(--habit-surface); color: inherit; font: inherit; font-size: .875rem; }
+:host-context(.dark) .month-picker input { color-scheme: dark; }
+.habit-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding: 1.25rem 0; margin-bottom: 1.5rem; border-block: 1px solid var(--habit-border); }
+.habit-summary > div { min-width: 0; }
+.summary-label { display: block; font-size: .75rem; color: var(--habit-muted); margin-bottom: .35rem; }
+.habit-summary strong { display: block; font-size: 1.5rem; font-weight: 600; overflow-wrap: anywhere; }
+.summary-denominator { font-size: .875rem; font-weight: 400; color: var(--habit-muted); }
+.completion-total { color: #16704f; }
+:host-context(.dark) .completion-total { color: #6ed6aa; }
+.habit-grid-scroll { max-width: 100%; overflow: auto; border: 1px solid var(--habit-border); border-radius: 6px; }
+.habit-grid { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: .875rem; }
+.habit-grid th, .habit-grid td { border-right: 1px solid var(--habit-border); border-bottom: 1px solid var(--habit-border); }
+.habit-grid tr:last-child > * { border-bottom: 0; }
+.habit-grid tr > :last-child { border-right: 0; }
+.habit-column { position: sticky; left: 0; z-index: 2; width: 200px; min-width: 200px; max-width: 200px; padding: .75rem; background: var(--habit-surface); text-align: left; box-shadow: 2px 0 3px #00000008; }
+.habit-column small { display: block; color: var(--habit-muted); font-weight: 400; font-size: .75rem; margin-top: .2rem; white-space: normal; overflow-wrap: anywhere; }
+.habit-title-row { display: flex; align-items: center; gap: .25rem; }
+.habit-copy { flex: 1; min-width: 0; }
+.habit-name { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.habit-menu { flex-shrink: 0; }
+.day-heading { height: 62px; min-width: 44px; width: 44px; background: var(--habit-surface); text-align: center; }
+.day-heading span { display: block; color: var(--habit-muted); font-size: .65rem; font-weight: 400; }
+.day-heading strong { display: block; font-weight: 600; margin-top: .15rem; }
+.day-cell { height: 76px; min-width: 44px; width: 44px; padding: 0; text-align: center; background: var(--habit-surface); }
+.weekend { background: var(--habit-weekend); }
+.today { background: var(--habit-today); }
+.day-heading.today { box-shadow: inset 0 3px #218a65; }
+.habit-check { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: auto; border: 0; background: transparent; color: var(--habit-muted); cursor: pointer; }
+.habit-check:not(:disabled):not(.checked)::after { content: ''; width: 18px; height: 18px; border: 1px solid #aeb8bf; border-radius: 4px; }
+.habit-check.checked { color: #16704f; background: #d7f0e2; border-radius: 6px; }
+:host-context(.dark) .habit-check.checked { color: #9ae4bd; background: #2b513c; }
+.habit-check:disabled { cursor: default; opacity: .4; }
+.habit-check[aria-busy='true'] { opacity: .55; }
+.habit-check:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #218a65; border-radius: 6px; }
+.habit-check:focus-visible { outline: 2px solid #218a65; outline-offset: -3px; border-radius: 6px; }
+.progress-column { min-width: 88px; padding: .75rem; text-align: center; background: var(--habit-surface); }
+.row-total { font-weight: 600; }
+.row-possible { color: var(--habit-muted); font-size: .75rem; }
+.empty-habits { padding: 3rem 0; text-align: center; color: var(--habit-muted); }
+.empty-habits > mat-icon { width: 40px; height: 40px; font-size: 40px; }
+.empty-habits p { margin: .75rem 0 1rem; }
+
+@media (max-width: 600px) {
+  .habit-column { width: 152px; min-width: 152px; max-width: 152px; padding: .5rem; }
+  .habit-title-row { gap: 0; }
+  .habit-summary { gap: .5rem; }
+  .habit-summary strong { font-size: 1.25rem; }
+}

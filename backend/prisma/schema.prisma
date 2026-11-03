@@ -463,6 +463,8 @@ model User {
   healthWellnessPlans      HealthWellnessPlan[]
   healthConnections        HealthConnection[]
   liabilities              Liability[]
+  moneyRecords             MoneyRecord[]
+  habits                   Habit[]
   insurancePolicies        InsurancePolicy[]
   subscriptions            Subscription[]
 
@@ -559,6 +561,68 @@ model Liability {
   @@index([userId])
   @@index([familyMemberId])
   @@map("liabilities")
+}
+
+model Habit {
+  id          String   @id @default(uuid())
+  userId      String
+  name        String
+  target      String   @default("")
+  startDate   DateTime @db.Date
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  completions HabitCompletion[]
+
+  @@index([userId, createdAt])
+  @@map("habits")
+}
+
+model HabitCompletion {
+  id        String   @id @default(uuid())
+  habitId   String
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@map("habit_completions")
+}
+
+model MoneyRecord {
+  id          String   @id @default(uuid())
+  userId      String
+  personName  String
+  direction   String
+  amount      Decimal  @db.Decimal(14, 2)
+  remaining   Decimal  @db.Decimal(14, 2)
+  date        DateTime
+  dueDate     DateTime?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repayments  MoneyRepayment[]
+
+  @@index([userId, date])
+  @@map("money_records")
+}
+
+model MoneyRepayment {
+  id        String   @id @default(uuid())
+  recordId  String
+  amount    Decimal  @db.Decimal(14, 2)
+  date      DateTime
+  notes     String?
+  createdAt DateTime @default(now())
+
+  record MoneyRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([recordId])
+  @@map("money_repayments")
 }
 
 enum InsuranceType {

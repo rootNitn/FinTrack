@@ -74,6 +74,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/income/income-list/income-list.component').then((m) => m.IncomeListComponent),
       },
       {
+        path: 'money-tracker',
+        loadComponent: () => import('./features/money-tracker/money-tracker.component').then((m) => m.MoneyTrackerComponent),
+      },
+      {
+        path: 'habits',
+        loadComponent: () => import('./features/habits/habits.component').then((m) => m.HabitsComponent),
+      },
+      {
         path: 'banks/:id',
         loadComponent: () => import('./features/banks/bank-detail/bank-detail.component').then((m) => m.BankDetailComponent),
       },

@@ -1,0 +1,55 @@
+<app-page-header title="Lent & Borrowed">
+  <button mat-flat-button (click)="open()" [disabled]="busy()"><mat-icon>add</mat-icon> Add record</button>
+</app-page-header>
+
+@if (loading()) {
+  <p role="status" class="py-10 text-center">Loading money records...</p>
+} @else if (failed()) {
+  <div role="alert" class="py-10 text-center">
+    <p>Money records could not be loaded.</p>
+    <button mat-button (click)="load()"><mat-icon>refresh</mat-icon> Retry</button>
+  </div>
+} @else {
+  <section aria-label="Outstanding totals" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 border-y border-black/10 dark:border-white/10 py-5">
+    <div class="min-w-0"><p class="text-sm text-black/60 dark:text-white/60">To receive</p><p class="text-2xl font-semibold text-emerald-700 dark:text-emerald-400 break-words">{{ money(toReceive()) }}</p></div>
+    <div class="min-w-0"><p class="text-sm text-black/60 dark:text-white/60">To repay</p><p class="text-2xl font-semibold text-rose-700 dark:text-rose-400 break-words">{{ money(toRepay()) }}</p></div>
+  </section>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <mat-form-field appearance="outline" class="w-full"><mat-label>Search people or notes</mat-label><input matInput [ngModel]="search()" (ngModelChange)="search.set($event)"><mat-icon matSuffix>search</mat-icon></mat-form-field>
+    <mat-form-field appearance="outline" class="w-full"><mat-label>Type</mat-label><mat-select [ngModel]="direction()" (ngModelChange)="direction.set($event)"><mat-option value="ALL">All types</mat-option><mat-option value="LENT">I lent</mat-option><mat-option value="BORROWED">I borrowed</mat-option></mat-select></mat-form-field>
+    <mat-form-field appearance="outline" class="w-full"><mat-label>Status</mat-label><mat-select [ngModel]="status()" (ngModelChange)="status.set($event)"><mat-option value="OPEN">Outstanding</mat-option><mat-option value="SETTLED">Settled</mat-option><mat-option value="OVERDUE">Overdue</mat-option><mat-option value="ALL">All statuses</mat-option></mat-select></mat-form-field>
+  </div>
+  <div class="divide-y divide-black/10 dark:divide-white/10">
+    @for (record of visible(); track record.id) {
+      <article class="py-5 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-lg font-semibold break-words">{{ record.personName }}</h2>
+            <p class="text-sm text-black/60 dark:text-white/60">{{ record.direction === 'LENT' ? 'Lent' : 'Borrowed' }} {{ money(record.amount) }} on {{ record.date | date:'mediumDate':'UTC' }}</p>
+            @if (record.dueDate) { <p class="text-sm mt-1">Due {{ record.dueDate | date:'mediumDate':'UTC' }}</p> }
+            @if (record.notes) { <p class="text-sm mt-2 whitespace-pre-wrap break-words">{{ record.notes }}</p> }
+          </div>
+          <div class="sm:text-right shrink-0">
+            <p class="text-xl font-semibold">{{ money(record.remaining) }}</p>
+            <p [class]="overdue(record) ? 'text-sm text-red-600' : 'text-sm text-black/60 dark:text-white/60'">{{ record.remaining === 0 ? 'Settled' : overdue(record) ? 'Overdue' : record.direction === 'LENT' ? 'To receive' : 'To repay' }}</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-3">
+          @if (record.remaining > 0) { <button mat-stroked-button (click)="open(record)" [disabled]="busy()"><mat-icon>{{ record.direction === 'LENT' ? 'south_west' : 'north_east' }}</mat-icon> {{ record.direction === 'LENT' ? 'Received repayment' : 'Make repayment' }}</button> }
+          <button mat-button (click)="expanded.set(expanded() === record.id ? null : record.id)" [attr.aria-expanded]="expanded() === record.id"><mat-icon>history</mat-icon> History ({{ record.repayments.length }})</button>
+          <button mat-icon-button (click)="remove(record)" [disabled]="busy()" matTooltip="Delete record" [attr.aria-label]="'Delete record for ' + record.personName"><mat-icon>delete_outline</mat-icon></button>
+        </div>
+        @if (expanded() === record.id) {
+          <div class="mt-3 border-l-2 border-black/10 dark:border-white/10 pl-4">
+            @for (payment of record.repayments; track payment.id) {
+              <div class="flex items-start gap-2 py-2">
+                <button mat-icon-button (click)="remove(record, payment)" [disabled]="busy()" matTooltip="Undo repayment" aria-label="Undo repayment"><mat-icon>undo</mat-icon></button>
+                <div class="min-w-0"><p class="text-sm">{{ money(payment.amount) }} {{ record.direction === 'LENT' ? 'received' : 'repaid' }} on {{ payment.date | date:'mediumDate':'UTC' }}</p>@if (payment.notes) { <p class="text-sm text-black/60 dark:text-white/60 whitespace-pre-wrap break-words">{{ payment.notes }}</p> }</div>
+              </div>
+            } @empty { <p class="text-sm py-2">No repayments recorded.</p> }
+          </div>
+        }
+      </article>
+    } @empty { <p class="py-12 text-center text-black/60 dark:text-white/60">{{ records().length ? 'No records match these filters.' : 'No lent or borrowed money recorded.' }}</p> }
+  </div>
+}

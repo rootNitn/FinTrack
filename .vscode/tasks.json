@@ -1,0 +1,2351 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Phase 2: connection native compile",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Phase 2: connection web compile",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health lifecycle: Angular build",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health lifecycle: APK build",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health lifecycle: session tests",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"test",
+				"--",
+				"--watch=false",
+				"--browsers=ChromeHeadless",
+				"--include=src/app/core/services/token-storage.service.spec.ts",
+				"--include=src/app/core/services/auth.service.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Health connection: backend smoke check",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"--env-file=backend/.env",
+				"backend/node_modules/tsx/dist/cli.mjs",
+				"backend/scripts/check-health-connect.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Inspect Android emulator process",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"Get-CimInstance Win32_Process -Filter \"Name='emulator.exe'\" | Select-Object ProcessId,CommandLine | Format-List; Get-CimInstance Win32_Process -Filter \"Name='qemu-system-x86_64.exe'\" | Select-Object ProcessId,CommandLine | Format-List"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Health lifecycle: session tests",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"test",
+				"--",
+				"--watch=false",
+				"--browsers=ChromeHeadless",
+				"--include=src/app/core/services/token-storage.service.spec.ts",
+				"--include=src/app/core/services/auth.service.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Health lifecycle: Android UI build",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"sync:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health lifecycle: session tests",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"test",
+				"--",
+				"--watch=false",
+				"--browsers=ChromeHeadless",
+				"--include=src/app/core/services/token-storage.service.spec.ts",
+				"--include=src/app/core/services/auth.service.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Health lifecycle: final APK sync",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"sync:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health lifecycle: final APK",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health lifecycle: browser regression",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build",
+				"--",
+				"--configuration",
+				"development"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health worker: native compile",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health worker: Capacitor APK",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health worker: Capacitor APK",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health worker: Angular sync",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"sync:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health worker: APK build",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health worker: Android tests",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"android-companion/build.cjs",
+				"--project",
+				"frontend/android",
+				":app:testDebugUnitTest"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Health worker: session tests",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"test",
+				"--",
+				"--watch=false",
+				"--browsers=ChromeHeadless",
+				"--include=src/app/core/services/token-storage.service.spec.ts",
+				"--include=src/app/core/services/auth.service.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Health worker: backend smoke",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"--env-file=backend/.env",
+				"backend/node_modules/tsx/dist/cli.mjs",
+				"backend/scripts/check-health-connect.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Health worker: browser build",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build",
+				"--",
+				"--configuration",
+				"development"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health worker: final asset sync",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"sync:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health worker: final APK",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Phase 0: check emulator",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"devices",
+				"-l"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: locate emulator process",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/c",
+				"tasklist /FI \"IMAGENAME eq emulator.exe\""
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: locate emulator process",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"const cp=require('child_process');const r=cp.spawnSync('powershell.exe',['-NoProfile','-Command','Get-Process -Name emulator -ErrorAction SilentlyContinue | Select-Object Id,Path | ConvertTo-Json -Compress'],{encoding:'utf8'});console.log(r.stdout||r.stderr)"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: inspect emulator PID",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"const cp=require('child_process');const r=cp.spawnSync('powershell.exe',['-NoProfile','-Command','Get-Process -Name emulator -ErrorAction SilentlyContinue | Select-Object Id,Path | ConvertTo-Json -Compress'],{encoding:'utf8'});console.log(r.stdout||r.stderr)"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: process listing",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\tasklist.exe",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Health worker: final Android tests",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"android-companion/build.cjs",
+				"--project",
+				"frontend/android",
+				":app:testDebugUnitTest",
+				":app:assembleDebug"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Health worker: final session tests",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"test",
+				"--",
+				"--watch=false",
+				"--browsers=ChromeHeadless",
+				"--include=src/app/core/services/token-storage.service.spec.ts",
+				"--include=src/app/core/services/auth.service.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Health worker: final browser build",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build",
+				"--",
+				"--configuration",
+				"development"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Phase 0: emulator connectivity",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"devices",
+				"-l"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: Android device check",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"devices",
+				"-l"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: emulator sync smoke",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: emulator sync smoke retry",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: emulator sync smoke retry 2",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: inspect health labels",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"const {chromium}=require('./frontend/node_modules/@playwright/test');(async()=>{const b=await chromium.connectOverCDP('http://127.0.0.1:9222');const p=b.contexts()[0].pages()[0];console.log('URL',p.url());console.log('checkboxes',await p.locator('mat-checkbox').allTextContents());console.log('health-text',await p.locator('app-health-connection').innerText());await b.close();})().catch(e=>{console.error(e.message);process.exitCode=1;});"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: foreground sync smoke retry",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: real emulator foreground sync",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: real emulator foreground sync retry",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: emulator foreground sync clean permissions",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: emulator connection diagnostic",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: emulator foreground sync",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: foreground sync status diagnostic",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: foreground sync UI diagnostic",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: foreground sync state probe",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: foreground sync completion wait",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: emulator sync final verification",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: record-level Health sync",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: record-change sync retry",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: backend record sync diagnostic",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: record ingestion verification",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: record mutation end-to-end",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: WorkManager background smoke",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--background"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: verified background WorkManager run",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--background"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: WorkManager process-death smoke",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: worker restart after process death",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: WorkManager process-death recovery",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: online process-death worker run",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: process-death background retry",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: pending WorkManager process kill",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: pending worker process-death test",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: cleanup native test state",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--cleanup-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: worker survives process death",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: clear process-death test state",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--cleanup-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: diagnose killed-worker recovery",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validate Android sync-state reset",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify fresh-generation background sync",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--background"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify fresh connection sync metadata",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--background"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: process-death retry with API online",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: normalize native connection state",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--cleanup-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Phase 0: process-death retry online",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Inspect current Health worker retry",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"const {execFileSync}=require('node:child_process'); const adb='C:/Users/verma/AppData/Local/Android/Sdk/platform-tools/adb.exe'; const out=execFileSync(adb,['-s','emulator-5554','logcat','-d','-t','8000'],{encoding:'utf8'}); console.log(out.split(/\\r?\\n/).filter(line=>/WM-WorkerWrapper|WM-SystemJobService|CapacitorHealthSyncWorker/.test(line)).slice(-60).join('\\n'));"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Inspect retry worker events",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"const {execFileSync}=require(\"node:child_process\"); const adb=\"C:/Users/verma/AppData/Local/Android/Sdk/platform-tools/adb.exe\"; const out=execFileSync(adb,[\"-s\",\"emulator-5554\",\"logcat\",\"-d\",\"-t\",\"8000\"],{encoding:\"utf8\"}); console.log(out.split(/\\r?\\n/).filter(line=>/WM-WorkerWrapper|WM-SystemJobService|CapacitorHealthSyncWorker/.test(line)).slice(-60).join(\"\\n\"));"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Read WorkManager scheduler snapshot",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"dumpsys",
+				"jobscheduler"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Extract LifeTrack scheduler entry",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\findstr.exe",
+			"args": [
+				"/I",
+				"/C:CapacitorHealthSyncWorker",
+				"C:\\Users\\verma\\AppData\\Roaming\\Code\\User\\workspaceStorage\\e5abe7b197f3b2d21f5c0bfa00aff17a\\GitHub.copilot-chat\\chat-session-resources\\ca44533a-70ee-4418-924e-38027d62995d\\call_5qu3KZxyANnVKBfUtKW6smNH__vscode-1790332432405\\content.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Observe scheduled worker retry",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\findstr.exe",
+			"args": [
+				"/I",
+				"/C:CapacitorHealthSyncWorker",
+				"C:\\Users\\verma\\AppData\\Roaming\\Code\\User\\workspaceStorage\\e5abe7b197f3b2d21f5c0bfa00aff17a\\GitHub.copilot-chat\\chat-session-resources\\ca44533a-70ee-4418-924e-38027d62995d\\call_5qu3KZxyANnVKBfUtKW6smNH__vscode-1790332432405\\content.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Capture current worker scheduler state",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"dumpsys",
+				"jobscheduler"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Read current LifeTrack retry schedule",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\findstr.exe",
+			"args": [
+				"/I",
+				"/C:CapacitorHealthSyncWorker",
+				"C:\\Users\\verma\\AppData\\Roaming\\Code\\User\\workspaceStorage\\e5abe7b197f3b2d21f5c0bfa00aff17a\\GitHub.copilot-chat\\chat-session-resources\\ca44533a-70ee-4418-924e-38027d62995d\\call_TcHyVWi1Otp0XJdHv7m2j8Z4__vscode-1790332432412\\content.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Locate retry deadlines",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\findstr.exe",
+			"args": [
+				"/N",
+				"/I",
+				"/C:CapacitorHealthSyncWorker",
+				"C:\\Users\\verma\\AppData\\Roaming\\Code\\User\\workspaceStorage\\e5abe7b197f3b2d21f5c0bfa00aff17a\\GitHub.copilot-chat\\chat-session-resources\\ca44533a-70ee-4418-924e-38027d62995d\\call_TcHyVWi1Otp0XJdHv7m2j8Z4__vscode-1790332432412\\content.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Read emulator airplane mode",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"settings",
+				"get",
+				"global",
+				"airplane_mode_on"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Read emulator active network",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"dumpsys",
+				"connectivity"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Extract default network status",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\findstr.exe",
+			"args": [
+				"/I",
+				"/C:Active default network",
+				"C:\\Users\\verma\\AppData\\Roaming\\Code\\User\\workspaceStorage\\e5abe7b197f3b2d21f5c0bfa00aff17a\\GitHub.copilot-chat\\chat-session-resources\\ca44533a-70ee-4418-924e-38027d62995d\\call_T82yooeiRC8UqOvzr1ZWTryR__vscode-1790332432419\\content.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Read Wi-Fi state",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"cmd",
+				"wifi",
+				"status"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Read mobile data state",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"settings",
+				"get",
+				"global",
+				"mobile_data"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Read active network ID",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\Documents\\my project\\frontend\\node_modules\\.bin\\ng.cmd",
+			"args": [
+				"version"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Probe emulator host bridge",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"ping",
+				"-c",
+				"1",
+				"10.0.2.2"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Probe emulator internet",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"ping",
+				"-c",
+				"1",
+				"8.8.8.8"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Read Wi-Fi and data toggles",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"settings",
+				"get",
+				"global",
+				"wifi_on"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Check Android network validation",
+			"type": "shell",
+			"command": "$adb='C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe'; & $adb -s emulator-5554 shell dumpsys connectivity | Select-String -Pattern 'Active default network|NetworkAgentInfo|VALIDATED|NOT_VALIDATED' | Select-Object -First 30",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Check retry after network validation",
+			"type": "shell",
+			"command": "$adb='C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe'; & $adb -s emulator-5554 logcat -d -t 5000 | Select-String -Pattern 'WM-WorkerWrapper|WM-SystemJobService|CapacitorHealthSyncWorker' | Select-Object -Last 45",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Check backend health after retry",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\curl.exe",
+			"args": [
+				"-sS",
+				"--max-time",
+				"5",
+				"http://localhost:4000/health"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Check emulator to API port",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"toybox",
+				"nc",
+				"-z",
+				"-w",
+				"5",
+				"10.0.2.2",
+				"4000"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Check API port reverse",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"reverse",
+				"--list"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Build worker diagnostics",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Diagnose process-death retry cause",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Read pending retry logs",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"logcat",
+				"-d",
+				"-t",
+				"3000",
+				"CapHealthSyncWorker:W",
+				"WM-WorkerWrapper:I",
+				"WM-SystemJobService:D",
+				"*:S"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Read latest worker HTTP failures",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"logcat",
+				"-d",
+				"-t",
+				"3000",
+				"CapHealthSyncWorker:W",
+				"WM-WorkerWrapper:I",
+				"WM-SystemJobService:D",
+				"*:S"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Build phase-specific worker diagnostics",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Clear stale health test connection",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--cleanup-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Trace process-death HTTP 500 phase",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Normalize WebView after failed login",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--cleanup-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Inspect process-death WebView startup",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Run isolated process-death retry diagnosis",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Run process-death retry with least privilege",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Snapshot pending Health retry",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"dumpsys",
+				"jobscheduler"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Inspect pending Health retry deadlines",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\findstr.exe",
+			"args": [
+				"/I",
+				"/C:CapacitorHealthSyncWorker",
+				"C:\\Users\\verma\\AppData\\Roaming\\Code\\User\\workspaceStorage\\e5abe7b197f3b2d21f5c0bfa00aff17a\\GitHub.copilot-chat\\chat-session-resources\\ca44533a-70ee-4418-924e-38027d62995d\\call_L2JlqnEgOZQZnGcY8cnHcqrZ__vscode-1790332432485\\content.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Locate pending worker state",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\findstr.exe",
+			"args": [
+				"/N",
+				"/I",
+				"/C:CapacitorHealthSyncWorker",
+				"C:\\Users\\verma\\AppData\\Roaming\\Code\\User\\workspaceStorage\\e5abe7b197f3b2d21f5c0bfa00aff17a\\GitHub.copilot-chat\\chat-session-resources\\ca44533a-70ee-4418-924e-38027d62995d\\call_L2JlqnEgOZQZnGcY8cnHcqrZ__vscode-1790332432485\\content.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify diagnostic worker without process kill",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--background"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Clean up current Health smoke state",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--cleanup-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Read final worker diagnostic phase",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"logcat",
+				"-d",
+				"-t",
+				"5000",
+				"CapHealthSyncWorker:W",
+				"*:S"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Clear native sync before network retry",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--cleanup-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify WorkManager after network restoration",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Clear native process-death test state",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--cleanup-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Test native shell navigation",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"exec",
+				"--",
+				"ng",
+				"test",
+				"--watch=false",
+				"--browsers=ChromeHeadless",
+				"--include=src/app/layout/shell/shell.component.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Retest native shell navigation",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"exec",
+				"--",
+				"ng",
+				"test",
+				"--watch=false",
+				"--browsers=ChromeHeadless",
+				"--include=src/app/layout/shell/shell.component.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase 3 shell tests",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"exec",
+				"--",
+				"ng",
+				"test",
+				"--watch=false",
+				"--browsers=ChromeHeadless",
+				"--include=src/app/layout/shell/shell.component.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Build Phase 3 mobile shell",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Check API for native UI smoke",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\curl.exe",
+			"args": [
+				"-sS",
+				"--max-time",
+				"5",
+				"http://localhost:4000/health"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase 3 Android navigation",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Build and sync Phase 3 UI assets",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"sync:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Package Phase 3 Android UI",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Smoke test Phase 3 native navigation",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Diagnose missing native tabs",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Compile native navigation template",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Sync Phase 3 assets to Capacitor",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"exec",
+				"--",
+				"cap",
+				"sync",
+				"android"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Sync rebuilt Angular assets",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"sync:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Repackage Phase 3 shell",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify native Phase 3 navigation",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase 3 native destinations",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Retest Phase 3 Android navigation",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validate native finance routes",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Sync native Phase 3 routes",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"sync:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Package native Finance routes",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validate Phase 3 route navigation",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Check Phase 3 phone overflow",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Measure phone layouts and navigation",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validate Phase 3 destination gating",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Sync mobile Dashboard and Health changes",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"sync:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Package mobile Dashboard routes",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify native Dashboard and Health routes",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validate mobile expense template",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Rebuild mobile expense view",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Sync phone Expenses view",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"sync:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Package mobile Expenses cards",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify phone Expenses workflow",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "List installed Android AVDs",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\emulator\\emulator.exe",
+			"args": [
+				"-list-avds"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Reconnect ADB to Pixel 6a",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"start-server"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Recheck Pixel 6a ADB",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"devices",
+				"-l"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Connect ADB emulator transport",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"connect",
+				"127.0.0.1:5555"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Sync thumb-friendly Expenses actions",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"sync:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Package mobile Expenses interaction",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build mobile Income list",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build mobile Bank Accounts",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Rebuild mobile Bank Accounts",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build mobile Credit Cards",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build phone Goals list",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build phone Investments list",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Rebuild phone Investments list",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"build:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Temporary verify Android asset sync",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"sync:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary assemble current Android APK",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\npm.cmd",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"apk:android-spike"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary latest APK UI smoke",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary FD portfolio mobile smoke",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only",
+				"--fd-portfolio-only"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary Mutual Funds mobile smoke",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--ui-only",
+				"--mutual-funds-only"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary process-death Health sync smoke",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary retry process-death Health smoke",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary capture Health permission UI",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"uiautomator",
+				"dump",
+				"/sdcard/lifetrack-health-smoke.xml"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary read Health permission UI",
+			"type": "shell",
+			"command": "C:\\Users\\verma\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+			"args": [
+				"-s",
+				"emulator-5554",
+				"shell",
+				"cat",
+				"/sdcard/lifetrack-health-smoke.xml"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary inspect Health permission labels",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"backend/scripts/inspect-health-permissions.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary process-death Health smoke background permission",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary diagnose Health connect checkpoint",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary process-death handler smoke",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary final process-death Health smoke",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary verify process-death Health flow",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"frontend/scripts/smoke-capacitor-health.cjs",
+				"--kill-process"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Temporary build Finance MVP APK",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"android-companion/build.cjs",
+				"--project",
+				"frontend/android",
+				":app:assembleDebug"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify habit planner workflow",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"frontend",
+				"run",
+				"e2e",
+				"--",
+				"habits.spec.ts",
+				"--project=chromium",
+				"--reporter=line"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

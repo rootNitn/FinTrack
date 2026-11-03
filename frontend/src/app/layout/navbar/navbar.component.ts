@@ -41,6 +41,7 @@ export class NavbarComponent {
     { label: 'Transactions', group: 'Finance', route: '/transactions', icon: 'receipt_long' },
     { label: 'Expenses', group: 'Finance', route: '/expenses', icon: 'payments' },
     { label: 'Income', group: 'Finance', route: '/income', icon: 'attach_money' },
+    { label: 'Lent & Borrowed', group: 'Finance', route: '/money-tracker', icon: 'swap_horiz' },
     { label: 'Bank Accounts', group: 'Finance', route: '/banks', icon: 'account_balance' },
     { label: 'Credit Cards', group: 'Finance', route: '/credit-cards', icon: 'credit_card' },
     { label: 'Business Finance', group: 'Finance', route: '/business', icon: 'storefront' },
@@ -48,6 +49,7 @@ export class NavbarComponent {
     { label: 'Mutual Funds', group: 'Wealth', route: '/mutual-funds', icon: 'donut_small' },
     { label: 'Fixed Deposits', group: 'Wealth', route: '/fd/portfolio', icon: 'savings' },
     { label: 'Goals', group: 'Planning', route: '/goals', icon: 'flag' },
+    { label: 'Habit Planner', group: 'Planning', route: '/habits', icon: 'checklist' },
     { label: 'Upcoming Bills', group: 'Planning', route: '/upcoming-bills', icon: 'event' },
     { label: 'Calculators', group: 'Planning', route: '/calculators', icon: 'calculate' },
     { label: 'Health', group: 'Health', route: '/health', icon: 'monitor_heart' },
@@ -59,8 +61,8 @@ export class NavbarComponent {
     { label: 'Settings', group: 'Workspace', route: '/settings', icon: 'settings' },
     { label: 'Profile', group: 'More', route: '/profile', icon: 'person' },
   ].filter((item) => !Capacitor.isNativePlatform() || [
-    '/dashboard', '/transactions', '/expenses', '/income', '/banks', '/credit-cards',
-    '/investments', '/goals', '/health', '/notifications', '/profile', '/settings',
+    '/dashboard', '/transactions', '/expenses', '/income', '/money-tracker', '/banks', '/credit-cards',
+    '/investments', '/goals', '/habits', '/health', '/notifications', '/profile', '/settings',
   ].includes(item.route));
 
   toggleTheme(): void {
