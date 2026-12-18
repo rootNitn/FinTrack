@@ -16,8 +16,8 @@
             <p class="text-xs text-black/50 dark:text-white/50">{{ source.type }} · {{ source.incomeMode === 'ACTIVE' ? 'Active' : source.incomeMode === 'PASSIVE' ? 'Passive' : 'Semi-passive' }} · {{ money(source.monthlyAverageAmount) }}/month</p>
           </div>
           <div class="flex shrink-0 items-center gap-1">
-            <button mat-icon-button type="button" matTooltip="Edit income source" (click)="edit(source)"><mat-icon>edit</mat-icon></button>
-            <button mat-icon-button type="button" matTooltip="Delete income source" (click)="remove(source)"><mat-icon class="text-loss">delete</mat-icon></button>
+            <button mat-icon-button type="button" matTooltip="Edit income source" (click)="edit(source)" aria-label="Edit income source"><mat-icon>edit</mat-icon></button>
+            <button mat-icon-button type="button" matTooltip="Delete income source" (click)="remove(source)" aria-label="Delete income source"><mat-icon class="text-loss">delete</mat-icon></button>
           </div>
         </div>
       }

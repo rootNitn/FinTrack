@@ -219,7 +219,7 @@ export const investmentPriceRefreshService = {
   },
 
   /** Runs price refresh for every user who holds at least one refreshable investment. Used by the daily cron job. */
-  async refreshPricesForAllUsers(): Promise<void> {
+  async refreshPricesForAllUsers(): Promise<{ updated: number; failed: number }> {
     const owners = await prisma.investment.findMany({
       where: {
         status: InvestmentStatus.ACTIVE,
@@ -231,10 +231,13 @@ export const investmentPriceRefreshService = {
     });
 
     let totalUpdated = 0;
+    let totalFailed = 0;
     for (const { userId } of owners) {
       const result = await this.refreshPricesForUser(userId);
       totalUpdated += result.updated;
+      totalFailed += result.failed;
     }
     logger.info({ users: owners.length, updated: totalUpdated }, "Investment price refresh completed for all users");
+    return { updated: totalUpdated, failed: totalFailed };
   },
 };

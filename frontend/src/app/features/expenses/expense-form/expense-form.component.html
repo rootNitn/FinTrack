@@ -38,6 +38,8 @@
       <input matInput type="number" formControlName="amount" />
       @if (form.controls.amount.hasError('required')) {
         <mat-error>Required</mat-error>
+      } @else if (form.controls.amount.invalid) {
+        <mat-error>Enter an amount above 0</mat-error>
       }
     </mat-form-field>
 
@@ -117,7 +119,7 @@
                 <mat-label>Amount</mat-label>
                 <input matInput type="number" formControlName="amount" />
               </mat-form-field>
-              <button mat-icon-button type="button" (click)="removeSplitRow($index)">
+              <button mat-icon-button type="button" (click)="removeSplitRow($index)" aria-label="Remove split">
                 <mat-icon>delete</mat-icon>
               </button>
             </div>

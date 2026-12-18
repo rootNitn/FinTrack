@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { BackgroundStatusComponent } from '../../shared/components/background-status/background-status.component';
 import { KpiCardComponent } from '../../shared/components/kpi-card/kpi-card.component';
 import { DataTableComponent, DataTableColumn } from '../../shared/components/data-table/data-table.component';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog/confirm-dialog.service';
@@ -36,6 +37,7 @@ function dateTime(value: string): string {
     MatFormFieldModule,
     MatInputModule,
     PageHeaderComponent,
+    BackgroundStatusComponent,
     KpiCardComponent,
     DataTableComponent,
     ListFilterBarComponent,

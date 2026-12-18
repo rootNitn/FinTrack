@@ -5,22 +5,24 @@
   [rows]="records()"
   [loading]="loading()"
   [serverSide]="true"
+  [pageIndex]="page()"
   [totalCount]="totalCount()"
   [pageSize]="pageSize()"
   [searchable]="false"
   emptyTitle="No saved calculations yet"
   emptyMessage="Calculate your taxes and save a calculation to see it here."
+  [rowClickable]="true"
   (rowClick)="view($event)"
   (page)="onPage($event)"
 >
   <ng-template #rowActions let-row>
-    <button mat-icon-button (click)="exportExcel(row, $event)" matTooltip="Export Excel">
+    <button mat-icon-button (click)="exportExcel(row, $event)" aria-label="Export to Excel" matTooltip="Export Excel">
       <mat-icon>table_view</mat-icon>
     </button>
-    <button mat-icon-button (click)="exportPdf(row, $event)" matTooltip="Export PDF">
+    <button mat-icon-button (click)="exportPdf(row, $event)" aria-label="Export to PDF" matTooltip="Export PDF">
       <mat-icon>picture_as_pdf</mat-icon>
     </button>
-    <button mat-icon-button (click)="deleteRecord(row, $event)" matTooltip="Delete">
+    <button mat-icon-button (click)="deleteRecord(row, $event)" aria-label="Delete calculation" matTooltip="Delete">
       <mat-icon class="text-loss">delete</mat-icon>
     </button>
   </ng-template>
@@ -30,7 +32,7 @@
   <div class="glass-card p-4 mt-6">
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-lg font-semibold">{{ record.label ?? (record.financialYearCode + ' Calculation') }}</h2>
-      <button mat-icon-button (click)="closeView()" matTooltip="Close">
+      <button mat-icon-button (click)="closeView()" aria-label="Close" matTooltip="Close">
         <mat-icon>close</mat-icon>
       </button>
     </div>

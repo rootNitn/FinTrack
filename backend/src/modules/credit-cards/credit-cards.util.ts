@@ -41,17 +41,29 @@ export function isDueSoon(daysUntilDue: number): boolean {
   return daysUntilDue >= 0 && daysUntilDue <= CC_DUE_SOON_DAYS;
 }
 
-/** Computes a hypothetical next statement due date from the card's billing-cycle config. */
+/**
+ * The next payment due date implied by the card's billing-cycle config: the earliest `statement day +
+ * payment-due days` (over the previous, current and next cycle) that is today or later. Looking
+ * only at the *next* statement skipped a due date still in the future — e.g. statement on the 5th
+ * with 20 days to pay, checked on the 10th, wrongly reported next month's 25th instead of this
+ * month's.
+ */
 export function computeNextDueDate(statementDay: number, paymentDueDays: number, reference: Date = new Date()): Date {
-  const year = reference.getFullYear();
-  const month = reference.getMonth();
-  const lastDay = (targetYear: number, targetMonth: number) => new Date(targetYear, targetMonth + 1, 0).getDate();
-  let statementDate = new Date(year, month, Math.min(statementDay, lastDay(year, month)));
-  if (statementDate <= reference) {
-    const nextMonth = month + 1;
-    statementDate = new Date(year, nextMonth, Math.min(statementDay, lastDay(year, nextMonth)));
+  const lastDay = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
+  const dueDateForCycle = (year: number, month: number) => {
+    // Normalise month overflow (e.g. month 12 -> January of the next year) before clamping the day.
+    const base = new Date(year, month, 1);
+    const due = new Date(base.getFullYear(), base.getMonth(), Math.min(statementDay, lastDay(base.getFullYear(), base.getMonth())));
+    due.setDate(due.getDate() + paymentDueDays);
+    return due;
+  };
+
+  const today = new Date(reference.getFullYear(), reference.getMonth(), reference.getDate());
+  for (const offset of [-1, 0, 1]) {
+    const due = dueDateForCycle(reference.getFullYear(), reference.getMonth() + offset);
+    if (due >= today) return due;
   }
-  return new Date(statementDate.getTime() + paymentDueDays * MS_PER_DAY);
+  return dueDateForCycle(reference.getFullYear(), reference.getMonth() + 2);
 }
 
 /** Derives a statement's status from its due date and how much has been paid. */

@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -47,6 +48,7 @@ export class MutualFundDetailComponent implements OnInit {
 
   readonly loading = signal(true);
   readonly notFound = signal(false);
+  readonly loadFailed = signal(false);
   readonly fund = signal<MutualFundDetail | null>(null);
 
   readonly ratingLabels = MUTUAL_FUND_RATING_LABELS;
@@ -60,6 +62,13 @@ export class MutualFundDetailComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.notFound.set(false);
+    this.loadFailed.set(false);
     const key = this.route.snapshot.paramMap.get('key');
     if (!key) {
       this.notFound.set(true);
@@ -72,9 +81,11 @@ export class MutualFundDetailComponent implements OnInit {
         this.loading.set(false);
         this.fund.set(detail);
       },
-      error: () => {
+      error: (error: unknown) => {
+        const missing = error instanceof HttpErrorResponse && error.status === 404;
+        this.notFound.set(missing);
+        this.loadFailed.set(!missing);
         this.loading.set(false);
-        this.notFound.set(true);
       },
     });
   }

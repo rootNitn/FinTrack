@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -34,6 +35,8 @@ export class ProfileComponent {
 
   readonly currentUser = this.authService.currentUser;
   readonly planTier = this.authService.planTier;
+  /** The Android app has no billing page, so the upgrade button is web-only. */
+  readonly isNative = Capacitor.isNativePlatform();
   readonly planExpiresAt = computed(() => this.currentUser()?.planExpiresAt ?? null);
   readonly submitting = signal(false);
   readonly editing = signal(false);

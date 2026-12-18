@@ -951,6 +951,8 @@ model BusinessProfile {
   currency        String       @default("INR")
   fiscalYearStart Int          @default(4)
   isActive        Boolean      @default(true)
+  /// Demo business created by "Try a sample shop"; only these can be bulk-removed.
+  isSample        Boolean      @default(false)
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
@@ -2076,6 +2078,53 @@ model MarketRate {
   updatedAt     DateTime @updatedAt
 
   @@map("market_rates")
+}
+
+model BackgroundJobStatus {
+  jobId          String              @id
+  result         BackgroundJobResult
+  completedAt    DateTime
+  lastSuccessAt  DateTime?
+
+  @@map("background_job_status")
+}
+
+enum BackgroundJobResult {
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
+// ==================== MARKET NEWS ====================
+//
+// Headlines pulled from publishers' public RSS/Atom feeds (see news.feeds.ts). Only the headline, a
+// short plain-text snippet and the link back to the publisher are stored - never full article text.
+enum NewsCategory {
+  MARKETS
+  STOCKS
+  MUTUAL_FUNDS
+  BONDS
+  ECONOMY
+  PERSONAL_FINANCE
+  COMMODITIES
+}
+
+model NewsArticle {
+  id          String       @id @default(uuid())
+  /// Canonical article link (tracking parameters stripped); the natural key used to de-duplicate feeds.
+  url         String       @unique
+  title       String
+  summary     String?
+  source      String
+  category    NewsCategory
+  publishedAt DateTime
+  /// Article picture from the publisher's feed, restricted to their image CDNs (see NEWS_IMAGE_HOSTS).
+  imageUrl    String?
+  fetchedAt   DateTime     @default(now())
+
+  @@index([category, publishedAt])
+  @@index([publishedAt])
+  @@map("news_articles")
 }
 
 // ==================== INCOME TAX CALCULATOR MODULE ====================

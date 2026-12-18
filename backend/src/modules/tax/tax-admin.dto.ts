@@ -1,5 +1,5 @@
 import { z } from "zod";
-
+import { looseBoolean, MAX_MONEY, MONEY_TOO_LARGE } from "../../utils/zod-helpers";
 export const regimeEnum = z.enum(["OLD", "NEW"]);
 export const ageCategoryEnum = z.enum(["GENERAL", "SENIOR", "SUPER_SENIOR"]);
 
@@ -9,8 +9,8 @@ export const createFinancialYearSchema = z.object({
   assessmentYear: z.string().min(1),
   startDate: z.coerce.date(),
   endDate: z.coerce.date(),
-  isDefault: z.coerce.boolean().default(false),
-  isActive: z.coerce.boolean().default(true),
+  isDefault: looseBoolean().default(false),
+  isActive: looseBoolean().default(true),
 });
 export const updateFinancialYearSchema = createFinancialYearSchema.partial();
 
@@ -19,8 +19,8 @@ export const createSlabSchema = z.object({
   regime: regimeEnum,
   ageCategory: ageCategoryEnum.default("GENERAL"),
   slabOrder: z.coerce.number().int().min(1),
-  minIncome: z.coerce.number().min(0),
-  maxIncome: z.coerce.number().min(0).nullable().optional(),
+  minIncome: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE),
+  maxIncome: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).nullable().optional(),
   ratePercent: z.coerce.number().min(0).max(100),
 });
 export const updateSlabSchema = createSlabSchema.partial().omit({ financialYearId: true });
@@ -28,9 +28,9 @@ export const updateSlabSchema = createSlabSchema.partial().omit({ financialYearI
 export const createRebateRuleSchema = z.object({
   financialYearId: z.string().uuid(),
   regime: regimeEnum,
-  thresholdIncome: z.coerce.number().min(0),
-  maxRebateAmount: z.coerce.number().min(0),
-  marginalReliefEnabled: z.coerce.boolean().default(true),
+  thresholdIncome: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE),
+  maxRebateAmount: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE),
+  marginalReliefEnabled: looseBoolean().default(true),
 });
 export const updateRebateRuleSchema = createRebateRuleSchema.partial().omit({ financialYearId: true });
 
@@ -38,10 +38,10 @@ export const createSurchargeRuleSchema = z.object({
   financialYearId: z.string().uuid(),
   regime: regimeEnum,
   slabOrder: z.coerce.number().int().min(1),
-  minIncome: z.coerce.number().min(0),
-  maxIncome: z.coerce.number().min(0).nullable().optional(),
+  minIncome: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE),
+  maxIncome: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).nullable().optional(),
   ratePercent: z.coerce.number().min(0).max(100),
-  marginalReliefEnabled: z.coerce.boolean().default(true),
+  marginalReliefEnabled: looseBoolean().default(true),
 });
 export const updateSurchargeRuleSchema = createSurchargeRuleSchema.partial().omit({ financialYearId: true });
 
@@ -57,9 +57,9 @@ export const createDeductionRuleSchema = z.object({
   regime: regimeEnum,
   code: z.string().min(1),
   label: z.string().min(1),
-  maxLimit: z.coerce.number().min(0).nullable().optional(),
+  maxLimit: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).nullable().optional(),
   ratePercent: z.coerce.number().min(0).max(100).nullable().optional(),
-  isAllowed: z.coerce.boolean().default(true),
+  isAllowed: looseBoolean().default(true),
 });
 export const updateDeductionRuleSchema = createDeductionRuleSchema.partial().omit({ financialYearId: true });
 
@@ -71,8 +71,8 @@ export const createCapitalGainRuleSchema = z.object({
   assetType: capitalGainAssetTypeEnum,
   termType: capitalGainTermTypeEnum,
   ratePercent: z.coerce.number().min(0).max(100),
-  exemptionLimit: z.coerce.number().min(0).nullable().optional(),
-  indexationAllowed: z.coerce.boolean().default(false),
+  exemptionLimit: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).nullable().optional(),
+  indexationAllowed: looseBoolean().default(false),
 });
 export const updateCapitalGainRuleSchema = createCapitalGainRuleSchema.partial();
 
@@ -86,9 +86,9 @@ export const createValidationRuleSchema = z.object({
   documentType: taxDocumentTypeEnum,
   fieldName: z.string().min(1),
   condition: z.string().min(1),
-  tolerance: z.coerce.number().min(0).default(1),
+  tolerance: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).default(1),
   message: z.string().min(1),
-  isActive: z.coerce.boolean().default(true),
+  isActive: looseBoolean().default(true),
 });
 export const updateValidationRuleSchema = createValidationRuleSchema.partial();
 

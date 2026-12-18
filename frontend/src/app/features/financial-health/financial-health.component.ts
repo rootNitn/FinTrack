@@ -225,7 +225,7 @@ export class FinancialHealthComponent implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
-        this.toast.error(err?.error?.error?.message ?? 'Failed to load financial health summary.');
+        this.toast.error(err?.error?.message ?? 'Failed to load financial health summary.');
       },
     });
   }
@@ -279,7 +279,7 @@ export class FinancialHealthComponent implements OnInit {
         },
         error: (err) => {
           this.savingTarget.set(false);
-          this.toast.error(err?.error?.error?.message ?? 'Failed to update target allocation.');
+          this.toast.error(err?.error?.message ?? 'Failed to update target allocation.');
         },
       });
   }
@@ -314,7 +314,7 @@ export class FinancialHealthComponent implements OnInit {
         this.loadDebtPayoffStrategy();
         this.toast.success('Liability added.');
       },
-      error: (err) => this.toast.error(err?.error?.error?.message ?? 'Failed to add liability.'),
+      error: (err) => this.toast.error(err?.error?.message ?? 'Failed to add liability.'),
     });
   }
 
@@ -336,7 +336,7 @@ export class FinancialHealthComponent implements OnInit {
       error: (err) => {
         this.loadingAmortizationId.set(null);
         this.expandedLiabilityId.set(null);
-        this.toast.error(err?.error?.error?.message ?? 'Failed to load EMI schedule.');
+        this.toast.error(err?.error?.message ?? 'Failed to load EMI schedule.');
       },
     });
   }
@@ -355,7 +355,7 @@ export class FinancialHealthComponent implements OnInit {
       },
       error: (err) => {
         this.loadingDebtPayoff.set(false);
-        this.toast.error(err?.error?.error?.message ?? 'Failed to load debt payoff strategy.');
+        this.toast.error(err?.error?.message ?? 'Failed to load debt payoff strategy.');
       },
     });
   }
@@ -381,7 +381,7 @@ export class FinancialHealthComponent implements OnInit {
             this.loadDebtPayoffStrategy();
             this.toast.success('Liability removed.');
           },
-          error: (err) => this.toast.error(err?.error?.error?.message ?? 'Failed to remove liability.'),
+          error: (err) => this.toast.error(err?.error?.message ?? 'Failed to remove liability.'),
         });
       });
   }
@@ -407,7 +407,7 @@ export class FinancialHealthComponent implements OnInit {
         },
         error: (err) => {
           this.savingRetirement.set(false);
-          this.toast.error(err?.error?.error?.message ?? 'Failed to update retirement assumptions.');
+          this.toast.error(err?.error?.message ?? 'Failed to update retirement assumptions.');
         },
       });
   }
@@ -439,7 +439,7 @@ export class FinancialHealthComponent implements OnInit {
         this.load();
         this.toast.success('Insurance policy added.');
       },
-      error: (err) => this.toast.error(err?.error?.error?.message ?? 'Failed to add insurance policy.'),
+      error: (err) => this.toast.error(err?.error?.message ?? 'Failed to add insurance policy.'),
     });
   }
 
@@ -459,7 +459,7 @@ export class FinancialHealthComponent implements OnInit {
             this.load();
             this.toast.success('Insurance policy removed.');
           },
-          error: (err) => this.toast.error(err?.error?.error?.message ?? 'Failed to remove insurance policy.'),
+          error: (err) => this.toast.error(err?.error?.message ?? 'Failed to remove insurance policy.'),
         });
       });
   }

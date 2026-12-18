@@ -1,5 +1,7 @@
 import { prisma } from "../../config/prisma";
-import { addRecurrenceInterval, nextMonthlyOccurrence } from "../../utils/recurrence.util";
+import { AppError } from "../../utils/app-error";
+import { nextAnchoredOccurrence, nextMonthlyOccurrence } from "../../utils/recurrence.util";
+import { creditCardsService } from "../credit-cards/credit-cards.service";
 
 export type UpcomingBillType = "SIP" | "EMI" | "INSURANCE" | "CREDIT_CARD" | "FD_MATURITY";
 
@@ -24,27 +26,39 @@ export interface UpcomingBillItem {
 export const upcomingBillsService = {
   async updateBill(userId: string, billId: string, action: "paid" | "snooze", value?: Date) {
     const [type, id] = billId.split(":");
-    if (!type || !id) throw new Error("Invalid bill id");
+    if (!type || !id) throw AppError.badRequest("Invalid bill id");
     if (type === "EMI" || type === "INSURANCE") {
       const expense = await prisma.expense.findFirst({ where: { id, userId, category: type } });
-      if (!expense) throw new Error("Bill not found");
+      if (!expense) throw AppError.notFound("Bill not found");
       if (action === "paid" && expense.isRecurring && expense.recurrenceInterval && expense.nextRecurrenceDate) {
         return prisma.expense.update({
           where: { id },
-          data: { nextRecurrenceDate: addRecurrenceInterval(expense.nextRecurrenceDate, expense.recurrenceInterval) },
+          data: { nextRecurrenceDate: nextAnchoredOccurrence(expense.date, expense.nextRecurrenceDate, expense.recurrenceInterval) },
         });
       }
       return prisma.expense.update({ where: { id }, data: action === "paid" ? { paidDate: value ?? new Date() } : { snoozedUntil: value } });
     }
     if (type === "CREDIT_CARD") {
       const statement = await prisma.creditCardStatement.findFirst({ where: { id, userId } });
-      if (!statement) throw new Error("Bill not found");
+      if (!statement) throw AppError.notFound("Bill not found");
       if (action === "paid") {
-        return prisma.creditCardStatement.update({ where: { id }, data: { paidAmount: statement.totalDue, status: "PAID" } });
+        // Go through the card's payment flow so the payment history and the card's outstanding
+        // balance are updated too; flipping the statement to PAID on its own left both stale.
+        const remaining = Math.round((Number(statement.totalDue) - Number(statement.paidAmount)) * 100) / 100;
+        if (remaining > 0) {
+          await creditCardsService.recordPayment(userId, statement.cardId, {
+            amount: remaining,
+            paidDate: value ?? new Date(),
+            statementId: statement.id,
+            method: "Marked paid from Upcoming Bills",
+          });
+          return prisma.creditCardStatement.findUniqueOrThrow({ where: { id } });
+        }
+        return prisma.creditCardStatement.update({ where: { id }, data: { status: "PAID" } });
       }
       return prisma.creditCardStatement.update({ where: { id }, data: { snoozedUntil: value } });
     }
-    throw new Error("This bill cannot be updated");
+    throw AppError.badRequest("This bill cannot be updated");
   },
   async getUpcomingBills(userId: string, days: number) {
     const now = new Date();

@@ -7,13 +7,20 @@ import type { EChartsCoreOption } from 'echarts/core';
 import { ChartCardComponent } from '../../shared/components/chart-card/chart-card.component';
 import { CHART_PALETTE, gradientFill } from '../../shared/charts/chart-style.util';
 import { RevealOnScrollDirective } from './reveal-on-scroll.directive';
-import { COMPARISON_ROWS, FAQ_ITEMS, FEATURE_CARDS, PAID_PLAN_CHECKOUT_ENABLED, PRICING_PLANS, PricingPlan, yearlySavingsPercent } from './landing.config';
+import { NEWS_CATEGORY_LABELS, NEWS_CATEGORY_STYLES, NewsCategory } from '../news/news.model';
+import { COMPARISON_ROWS, FAQ_ITEMS, FEATURE_CARDS, PAID_PLAN_CHECKOUT_ENABLED, PLAY_STORE_URL, PRICING_PLANS, PricingPlan, yearlySavingsPercent } from './landing.config';
 
 type BillingCycle = 'monthly' | 'yearly';
 
 interface AiDemoMessage {
   role: 'user' | 'ai';
   text: string;
+}
+
+interface NewsDemoStory {
+  category: NewsCategory;
+  headline: string;
+  time: string;
 }
 
 /** Formats a rupee amount compactly in Indian lakh/crore notation for demo figures (e.g. ₹50.97L). */
@@ -46,6 +53,7 @@ export class LandingComponent implements OnInit, OnDestroy {
 
   readonly pricingPlans = PRICING_PLANS;
   readonly paidPlanCheckoutEnabled = PAID_PLAN_CHECKOUT_ENABLED;
+  readonly playStoreUrl = PLAY_STORE_URL;
   readonly comparisonRows = COMPARISON_ROWS;
   readonly featureCards = FEATURE_CARDS;
   readonly faqItems = FAQ_ITEMS;
@@ -95,18 +103,40 @@ export class LandingComponent implements OnInit, OnDestroy {
     { role: 'ai', text: 'Salary makes up 72% of your income. Diversifying further would reduce your dependency on a single source.' },
   ];
 
+  /** Market News preview: the headlines are made up and never real publisher content. */
+  readonly newsStyles = NEWS_CATEGORY_STYLES;
+  readonly newsLabels = NEWS_CATEGORY_LABELS;
+  readonly newsTopics: readonly NewsCategory[] = ['STOCKS', 'MUTUAL_FUNDS', 'BONDS', 'ECONOMY', 'PERSONAL_FINANCE', 'COMMODITIES'];
+  readonly demoNewsLead: NewsDemoStory = {
+    category: 'MARKETS',
+    headline: 'Sensex and Nifty close higher as banking and IT stocks lead the rally',
+    time: '2 hours ago',
+  };
+  readonly demoNewsStories: readonly NewsDemoStory[] = [
+    { category: 'MUTUAL_FUNDS', headline: 'Monthly SIP inflows stay strong as investors favour flexi-cap funds', time: '3 hours ago' },
+    { category: 'BONDS', headline: '10-year government bond yield eases after the RBI policy signal', time: '5 hours ago' },
+    { category: 'PERSONAL_FINANCE', headline: 'Fixed deposit rates: what the major banks are offering this month', time: '6 hours ago' },
+    { category: 'COMMODITIES', headline: 'Gold edges up as the rupee weakens against the dollar', time: 'Yesterday' },
+  ];
+  readonly newsHighlights = [
+    'Stocks, mutual funds, bonds, the economy, personal finance and gold — each with its own tab',
+    'Top story and photo cards from leading Indian business publishers',
+    'Search headlines and read the full story on the publisher\u2019s own site',
+    'Refreshed through the day, right next to your own portfolio',
+  ];
+
   readonly howItWorksSteps = [
     { step: '01', title: 'Create your account', description: 'Sign up in under a minute — no credit card required.' },
-    { step: '02', title: 'Add or import your financial data', description: 'Record income, expenses and investments, or import holdings from supported sources.' },
-    { step: '03', title: 'Understand your financial position', description: 'See net worth, financial health and progress calculated automatically.' },
-    { step: '04', title: 'Build your financial roadmap', description: 'Set goals, track progress, and let the AI assistant explain what to focus on next.' },
+    { step: '02', title: 'Track health and daily routines', description: 'Log wellness, workouts and health records, and set personal habits to check off each day.' },
+    { step: '03', title: 'Add your financial picture', description: 'Record income, expenses, accounts and investments to understand your money.' },
+    { step: '04', title: 'See progress and plan ahead', description: 'Review health trends, financial progress and goals from one personal workspace.' },
   ];
 
   readonly trustPoints = [
     { icon: 'lock', title: 'Secure', description: 'Encrypted connections, hashed passwords and token-based sessions.' },
-    { icon: 'visibility_off', title: 'Private', description: 'Your financial data is isolated to your account.' },
-    { icon: 'auto_awesome', title: 'Simple', description: 'One dashboard instead of scattered apps and spreadsheets.' },
-    { icon: 'bolt', title: 'Powerful', description: 'Expense tracking, investing, planning and AI insight in one place.' },
+    { icon: 'visibility_off', title: 'Private', description: 'Your health and financial records are isolated to your account.' },
+    { icon: 'auto_awesome', title: 'Everyday clarity', description: 'Keep wellness routines, health records and money planning together.' },
+    { icon: 'bolt', title: 'One personal view', description: 'See your health habits and financial progress side by side.' },
   ];
 
   readonly securityMechanisms = [
@@ -119,7 +149,7 @@ export class LandingComponent implements OnInit, OnDestroy {
     { icon: 'speed', title: 'Abuse protection', description: 'Login, signup and password-reset endpoints are rate-limited to slow down automated abuse.' },
   ];
 
-  readonly beforeItems = ['Expense apps', 'Spreadsheets', 'Notes', 'Bank statements', 'Investment apps'];
+  readonly beforeItems = ['Health notes', 'Habit reminders', 'Expense apps', 'Spreadsheets', 'Investment apps'];
 
   ngOnInit(): void {
     this.setSeoMetadata();
@@ -169,8 +199,8 @@ export class LandingComponent implements OnInit, OnDestroy {
   }
 
   private setSeoMetadata(): void {
-    const title = `${this.appName} — Your Personal Financial Command Center`;
-    const description = 'Track your income, expenses, investments, goals, net worth and financial progress in one place.';
+    const title = `${this.appName} — Your Personal Health & Finance Tracker`;
+    const description = 'Track health, wellness habits, vitals, medications and appointments alongside income, expenses, investments, goals and daily market news.';
     this.titleService.setTitle(title);
     this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({ property: 'og:title', content: title });
@@ -185,7 +215,7 @@ export class LandingComponent implements OnInit, OnDestroy {
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
       name: this.appName,
-      applicationCategory: 'FinanceApplication',
+      applicationCategory: 'LifestyleApplication',
       operatingSystem: 'Web',
       offers: this.pricingPlans.map((plan) => ({
         '@type': 'Offer',

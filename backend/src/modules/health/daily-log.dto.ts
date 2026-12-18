@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 export const upsertDailyLogSchema = z.object({
-  waterIntakeMl: z.coerce.number().int().nonnegative().optional(),
+  waterIntakeMl: z.coerce.number().int().nonnegative().max(100_000).optional(),
   sleepHours: z.coerce.number().min(0).max(24).optional(),
-  steps: z.coerce.number().int().nonnegative().optional(),
+  steps: z.coerce.number().int().nonnegative().max(1_000_000).optional(),
 });
 
 export const dailyLogDateParamSchema = z.object({

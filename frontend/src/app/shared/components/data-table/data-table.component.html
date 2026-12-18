@@ -5,6 +5,7 @@
         <mat-icon matPrefix>search</mat-icon>
         <input
           matInput
+          aria-label="Search results"
           placeholder="Search…"
           [value]="searchTerm()"
           (input)="onSearchInput($any($event.target).value)"
@@ -22,12 +23,13 @@
   } @else if (dataSource.filteredData.length === 0) {
     <app-empty-state [title]="emptyTitle" [message]="emptyMessage" [actionLabel]="emptyActionLabel" (action)="emptyAction.emit()" icon="table_rows" />
   } @else {
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary" tabindex="0" role="region" aria-label="Scrollable results">
       <table mat-table [dataSource]="dataSource" matSort (matSortChange)="onSortChange($event)" class="w-full">
         @if (selectable) {
           <ng-container matColumnDef="select">
             <th mat-header-cell *matHeaderCellDef>
               <mat-checkbox
+                aria-label="Select all rows on this page"
                 [checked]="allOnPageSelected"
                 [indeterminate]="someOnPageSelected"
                 (change)="toggleAllOnPage()"
@@ -36,6 +38,7 @@
             </th>
             <td mat-cell *matCellDef="let row">
               <mat-checkbox
+                [aria-label]="'Select ' + (columns[0] ? cellValue(columns[0], row) : 'row')"
                 [checked]="isRowSelected(row)"
                 (change)="toggleRow(row)"
                 (click)="$event.stopPropagation()"
@@ -45,11 +48,16 @@
         }
         @for (column of columns; track column.key) {
           <ng-container [matColumnDef]="column.key">
-            <th mat-header-cell *matHeaderCellDef [mat-sort-header]="column.sortable ? column.key : ''" [disabled]="!column.sortable">
+            <th mat-header-cell *matHeaderCellDef [mat-sort-header]="column.sortable ? column.key : ''" [disabled]="!column.sortable" [sortActionDescription]="'Sort by ' + column.header">
               {{ column.header }}
             </th>
             <td mat-cell *matCellDef="let row">
-              @if (column.icon?.(row); as rowIcon) {
+              @let rowIcon = column.icon?.(row);
+              @if (rowClickable && column === columns[0]) {
+                <button type="button" class="rounded text-left text-primary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" (click)="$event.stopPropagation(); rowClick.emit(row)">
+                  {{ cellValue(column, row) }}
+                </button>
+              } @else if (rowIcon) {
                 <span class="inline-flex items-center gap-2">
                   <span
                     class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"
@@ -67,23 +75,33 @@
         }
 
         @if (rowActionsContentTemplate) {
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef class="text-right">Actions</th>
-            <td mat-cell *matCellDef="let row" class="text-right">
+          <ng-container matColumnDef="actions" stickyEnd>
+            <th mat-header-cell *matHeaderCellDef class="whitespace-nowrap text-right">Actions</th>
+            <td mat-cell *matCellDef="let row" class="whitespace-nowrap text-right">
               <ng-container *ngTemplateOutlet="rowActionsContentTemplate; context: { $implicit: row }" />
             </td>
           </ng-container>
         }
 
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="rowClick.emit(row)" class="cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="rowClick.emit(row)" [class.cursor-pointer]="rowClickable" class="hover:bg-black/5 dark:hover:bg-white/5"></tr>
       </table>
     </div>
 
     @if (!serverSide) {
       <mat-paginator [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" (page)="onPage($event)" />
-    } @else {
-      <mat-paginator [length]="totalCount" [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" (page)="onPage($event)" />
     }
+  }
+
+  <!-- Server-side paginator sits outside the loading/empty branches: if it were destroyed on every
+       fetch it would be recreated at page 0 while the table still showed page N. -->
+  @if (serverSide && (loading || totalCount > 0)) {
+    <mat-paginator
+      [length]="totalCount"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex ?? 0"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPage($event)"
+    />
   }
 </div>

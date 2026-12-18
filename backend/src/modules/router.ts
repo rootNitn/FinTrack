@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authRoutes } from "./auth/auth.routes";
 import { billingRoutes } from "./billing/billing.routes";
+import { backgroundStatusRoutes } from "./background-status.routes";
 import { investmentRoutes } from "./investments/investments.routes";
 import { transactionRoutes } from "./transactions/transactions.routes";
 import { expenseRoutes } from "./expenses/expenses.routes";
@@ -29,6 +30,7 @@ import { analyticsRoutes } from "./analytics/analytics.routes";
 import { businessRoutes } from "./business/business.routes";
 import { upcomingBillsRoutes } from "./upcoming-bills/upcoming-bills.routes";
 import { marketRatesRoutes } from "./market-rates/market-rates.routes";
+import { newsRoutes } from "./news/news.routes";
 import { investmentImportRoutes } from "./investment-import/investment-import.routes";
 import { bankImportRoutes } from "./bank-import/bank-import.routes";
 import { taxRoutes } from "./tax/tax.routes";
@@ -45,6 +47,7 @@ import { gratuityRoutes } from "./gratuity/gratuity.routes";
 import { leaveEncashmentRoutes } from "./leave-encashment/leave-encashment.routes";
 import { advanceTaxRoutes } from "./advance-tax/advance-tax.routes";
 import { taxPlannerRoutes } from "./tax-planner/tax-planner.routes";
+import { itrFilingRoutes } from "./itr-filing/itr-filing.routes";
 import { mutualFundsRoutes } from "./mutual-funds/mutual-funds.routes";
 import { financialHealthRoutes } from "./financial-health/financial-health.routes";
 import { financialLevelRoutes } from "./financial-level/financial-level.routes";
@@ -71,6 +74,7 @@ export const apiRouter = Router();
 
 apiRouter.use("/auth", authRoutes);
 apiRouter.use("/billing", billingRoutes);
+apiRouter.use("/background-status", backgroundStatusRoutes);
 apiRouter.use("/investments", investmentRoutes);
 apiRouter.use("/transactions", transactionRoutes);
 apiRouter.use("/expenses", expenseRoutes);
@@ -105,6 +109,7 @@ apiRouter.use("/analytics", analyticsRoutes);
 apiRouter.use("/businesses", businessRoutes);
 apiRouter.use("/upcoming-bills", upcomingBillsRoutes);
 apiRouter.use("/market-rates", marketRatesRoutes);
+apiRouter.use("/news", newsRoutes);
 apiRouter.use("/mutual-funds", mutualFundsRoutes);
 apiRouter.use("/financial-health", financialHealthRoutes);
 apiRouter.use("/financial-level", financialLevelRoutes);
@@ -137,6 +142,10 @@ apiRouter.use("/gratuity", gratuityRoutes);
 apiRouter.use("/leave-encashment", leaveEncashmentRoutes);
 apiRouter.use("/advance-tax", advanceTaxRoutes);
 apiRouter.use("/tax-planner", taxPlannerRoutes);
+
+// ITR-1 / ITR-2 filing assistant — builds a schedule-wise data pack from the saved tax calculation
+// and imported documents (read-only; the app does not e-file on the user's behalf).
+apiRouter.use("/itr-filing", itrFilingRoutes);
 
 // Health Tracker module — body metrics/vitals/workouts/daily wellness log, medications (+ dose
 // logs), doctor appointments, health goals, plus a dashboard summary endpoint.

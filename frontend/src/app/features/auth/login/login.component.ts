@@ -114,7 +114,9 @@ export class LoginComponent {
       },
       error: (err) => {
         this.submitting.set(false);
-        this.errorMessage.set(err?.error?.message ?? 'Google sign-in failed. Please try again.');
+        this.errorMessage.set(err?.status === 0
+          ? 'LifeTrack could not reach its server. Try Google sign-in again when the server is available.'
+          : err?.error?.message ?? 'Google sign-in failed. Please try again.');
       },
     });
   }

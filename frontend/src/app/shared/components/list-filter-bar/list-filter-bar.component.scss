@@ -15,7 +15,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 0.25rem;
+  /* Outlined fields draw their floating label above the field border; leave room so it does not touch the title. */
+  margin-bottom: 0.75rem;
 }
 
 .list-filter-bar__title {

@@ -20,7 +20,13 @@ export function signAccessToken(payload: AccessTokenPayload): string {
 }
 
 export function verifyAccessToken(token: string): AccessTokenPayload {
-  return jwt.verify(token, env.JWT_ACCESS_SECRET) as AccessTokenPayload;
+  const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as Partial<AccessTokenPayload> & { purpose?: string };
+  // The 2FA "pending" token is signed with the same secret (it only proves the password step), so
+  // it must never be accepted as a session token — real access tokens always carry a role.
+  if (payload.purpose !== undefined || typeof payload.sub !== "string" || (payload.role !== "USER" && payload.role !== "ADMIN")) {
+    throw new Error("Invalid access token");
+  }
+  return payload as AccessTokenPayload;
 }
 
 export function signRefreshToken(payload: RefreshTokenPayload, rememberMe: boolean): string {

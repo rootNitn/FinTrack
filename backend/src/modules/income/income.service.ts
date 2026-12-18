@@ -5,8 +5,10 @@ import { prisma } from "../../config/prisma";
 import { AppError } from "../../utils/app-error";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
 import { adjustBankAccountBalance } from "../../utils/bank-account-balance.util";
-import { addRecurrenceInterval } from "../../utils/recurrence.util";
+import { assertOwnedBankAccount, assertOwnedFamilyMember } from "../../utils/ownership.util";
+import { addRecurrenceInterval, resolveNextRecurrenceOnUpdate } from "../../utils/recurrence.util";
 import { dayRange } from "../../utils/duplicate-detection.util";
+import { dateRangeFilter } from "../../utils/query-params";
 import { CreateIncomeInput, UpdateIncomeInput } from "./income.dto";
 
 function serializeIncome<T extends Record<string, unknown>>(income: T) {
@@ -22,7 +24,7 @@ function buildIncomeWhere(userId: string, req: Request): Prisma.IncomeWhereInput
     ...(source ? { source: source as never } : {}),
     ...(bankAccountId ? { bankAccountId } : {}),
     ...(familyMemberId ? { familyMemberId } : {}),
-    ...(from || to ? { date: { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lte: new Date(to) } : {}) } } : {}),
+    ...(dateRangeFilter(from, to) ? { date: dateRangeFilter(from, to) } : {}),
     ...(search ? { description: { contains: search, mode: "insensitive" } } : {}),
   };
 }
@@ -57,7 +59,7 @@ export const incomeService = {
       ...(source ? { source: source as never } : {}),
       ...(bankAccountId ? { bankAccountId } : {}),
       ...(familyMemberId ? { familyMemberId } : {}),
-      ...(from || to ? { date: { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lte: new Date(to) } : {}) } } : {}),
+      ...(dateRangeFilter(from, to) ? { date: dateRangeFilter(from, to) } : {}),
       ...(search ? { description: { contains: search, mode: "insensitive" } } : {}),
     };
 
@@ -81,6 +83,9 @@ export const incomeService = {
 
   async create(userId: string, input: CreateIncomeInput) {
     const { force, ...incomeFields } = input;
+
+    await assertOwnedBankAccount(userId, incomeFields.bankAccountId);
+    await assertOwnedFamilyMember(userId, incomeFields.familyMemberId);
 
     if (!force) {
       const { gte, lt } = dayRange(incomeFields.date);
@@ -128,11 +133,9 @@ export const incomeService = {
     const existing = await prisma.income.findFirst({ where: { id, userId } });
     if (!existing) throw AppError.notFound("Income not found");
 
-    const effectiveDate = input.date ?? existing.date;
-    const effectiveInterval = input.recurrenceInterval ?? existing.recurrenceInterval;
-    const effectiveIsRecurring = input.isRecurring ?? existing.isRecurring;
-    const nextRecurrenceDate =
-      effectiveIsRecurring && effectiveInterval ? addRecurrenceInterval(effectiveDate, effectiveInterval) : null;
+    await assertOwnedBankAccount(userId, input.bankAccountId);
+    await assertOwnedFamilyMember(userId, input.familyMemberId);
+    const nextRecurrenceDate = resolveNextRecurrenceOnUpdate(existing, input);
 
     const updated = await prisma.$transaction(async (tx) => {
       // Reverse the old amount's effect on its (possibly different) bank account, then apply the

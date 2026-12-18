@@ -35,4 +35,18 @@ describe("Android spike CORS", () => {
     expect(policy).toContain("https://fonts.googleapis.com");
     expect(policy).toContain("https://fonts.gstatic.com");
   });
+
+  test("allows Razorpay checkout and Google profile pictures", async () => {
+    const policy = (await request(createApp()).get("/health")).headers["content-security-policy"] as string;
+    const directive = (name: string) => policy.split(";").find((d) => d.trim().startsWith(name)) ?? "";
+    expect(directive("script-src ")).toContain("https://checkout.razorpay.com");
+    expect(directive("frame-src")).toContain("https://api.razorpay.com");
+    expect(directive("connect-src")).toContain("https://api.razorpay.com");
+    expect(directive("img-src")).toContain("https://lh3.googleusercontent.com");
+  });
+
+  test("answers the platform health probe with JSON", async () => {
+    const response = await request(createApp()).get("/health").set("Accept", "application/json");
+    expect(response.body).toMatchObject({ success: true, status: "ok" });
+  });
 });

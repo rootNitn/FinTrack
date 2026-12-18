@@ -2,7 +2,7 @@ import { getFdRateProvider } from "../fd/providers/fd-rate.provider";
 import { computeInstrumentReturn } from "./investment-comparison.util";
 import { getInstrumentReference, INSTRUMENT_REFERENCE, InvestmentInstrumentType, RiskLevel } from "./investment-comparison.constants";
 import { CompareInvestmentsQuery } from "./investment-comparison.dto";
-import { getLiveCagrRates, LiveCagrResult } from "./live-return.service";
+import { getLiveCagrRates, LIVE_CAGR_SOURCES, LiveCagrResult } from "./live-return.service";
 
 export interface InvestmentComparisonRow {
   type: InvestmentInstrumentType;
@@ -85,8 +85,14 @@ export const investmentComparisonService = {
         const live = liveCagrRates[ref.type];
         if (live) {
           ratePercent = live.percent;
-          rateNote = `Live trailing ${live.years.toFixed(1)}-year CAGR (auto-updated daily)`;
-          isLiveRate = true;
+          const asOf = live.asOf.toISOString().slice(0, 10);
+          const period = live.years.toFixed(1);
+          rateNote = live.isStale
+            ? `Stale benchmark (last updated ${asOf}). Using cached ${period}-year CAGR.`
+            : `Trailing ${period}-year benchmark CAGR, updated ${asOf}`;
+          isLiveRate = !live.isStale;
+        } else if (LIVE_CAGR_SOURCES[ref.type]) {
+          rateNote = `Benchmark unavailable. ${rateNote}`;
         }
       }
 
@@ -168,8 +174,8 @@ export const investmentComparisonService = {
       mostLiquidType: mostLiquid?.type ?? null,
       safestType: safest?.type ?? null,
       disclaimer:
-        "Nifty 50/100, equity fund category, debt fund, and liquid fund rates are live trailing CAGR figures computed from " +
-        "real index/NAV history (refreshed daily); individual fund performance will vary from the benchmark used. PPF, " +
+        "Nifty 50/100, equity fund category, debt fund, and liquid fund rates use cached trailing CAGR when available " +
+        "and indicative rates otherwise. Individual fund performance will vary from the benchmark used. PPF, " +
         "Government Bonds, RBI Floating Rate Bonds, and Treasury Bills remain indicative govt-notified figures. The Fixed " +
         "Deposit rate is sourced live from current bank offers. Please verify current rates before investing.",
     };

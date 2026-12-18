@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { animate, group, query, style, transition, trigger } from '@angular/animations';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatIconModule } from '@angular/material/icon';
+import { provideEchartsCore } from 'ngx-echarts';
 import { Capacitor } from '@capacitor/core';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { SidebarComponent } from '../sidebar/sidebar.component';
@@ -43,6 +44,7 @@ interface MobileNavLink {
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   animations: [routeFadeAnimation],
+  providers: [provideEchartsCore({ echarts: () => import('echarts') })],
 })
 export class ShellComponent {
   private readonly authService = inject(AuthService);
@@ -57,7 +59,9 @@ export class ShellComponent {
   readonly isMobile = signal(this.mobileQuery.matches);
   readonly sidebarOpen = signal(!this.mobileQuery.matches);
   readonly isAdmin = this.authService.isAdmin;
-
+  // The AI assistant endpoints are PRO-only on the backend; showing the widget to other plans just
+  // yields an error bubble on the first message.
+  readonly canUseAiChat = computed(() => this.authService.hasPlan('PRO'));
   // Unique-per-route key so the `routeFade` trigger fires on every navigation. Tracked via a
   // signal updated from Router NavigationEnd events (not a method called from the template on
   // every change-detection pass reading the outlet's live activatedRoute) — the latter caused an
@@ -75,8 +79,15 @@ export class ShellComponent {
     { label: 'Mutual funds', icon: 'pie_chart', route: '/mutual-funds' },
     { label: 'Goals', icon: 'flag', route: '/goals' },
     { label: 'Investments', icon: 'trending_up', route: '/investments' },
+    { label: 'Stocks', icon: 'show_chart', route: '/stocks' },
+    { label: 'Crypto', icon: 'currency_bitcoin', route: '/crypto' },
+    { label: 'Compare investments', icon: 'balance', route: '/investment-comparison' },
   ];
   readonly moreLinks: MobileNavLink[] = [
+    { label: 'Analytics', icon: 'query_stats', route: '/analytics' },
+    { label: 'Financial health', icon: 'health_and_safety', route: '/financial-health' },
+    { label: 'Financial level', icon: 'trending_up', route: '/financial-level' },
+    { label: 'AI features', icon: 'smart_toy', route: '/ai-insights' },
     { label: 'Habit Planner', icon: 'checklist', route: '/habits' },
     { label: 'Notifications', icon: 'notifications', route: '/notifications' },
     { label: 'Profile', icon: 'person', route: '/profile' },

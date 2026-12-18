@@ -1,4 +1,9 @@
 import { z } from "zod";
+import { maxDecimal } from "../../utils/zod-helpers";
+
+/** Lab values are `Decimal(12, 4)` columns and may be negative (e.g. base excess). */
+const MAX_LAB_VALUE = maxDecimal(12, 4);
+const labValue = () => z.coerce.number().min(-MAX_LAB_VALUE, "Value is out of range").max(MAX_LAB_VALUE, "Value is out of range");
 
 export const uploadHealthReportSchema = z.object({
   reportDate: z.coerce.date(),
@@ -15,10 +20,10 @@ export const updateHealthReportSchema = z.object({
 
 export const createHealthReportResultSchema = z.object({
   testName: z.string().min(1, "Test name is required").max(150),
-  value: z.coerce.number(),
+  value: labValue(),
   unit: z.string().max(30).optional(),
-  referenceLow: z.coerce.number().optional(),
-  referenceHigh: z.coerce.number().optional(),
+  referenceLow: labValue().optional(),
+  referenceHigh: labValue().optional(),
 });
 
 export const updateHealthReportResultSchema = createHealthReportResultSchema.partial();

@@ -3,11 +3,8 @@ import { loginAsDemo } from './helpers/auth';
 
 test('daily habits retain checkmarks, edit targets and fit phone and desktop grids', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
-  await page.addLocatorHandler(page.locator('app-onboarding-tour [role="dialog"]'), async () => {
-    await page.locator('app-onboarding-tour').getByRole('button', { name: 'Skip tour', exact: true }).first().click();
-  });
   await loginAsDemo(page);
-  await page.goto('/habits');
+  await page.goto('/habits', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('region', { name: 'Monthly habit progress' })).toBeVisible();
   const name = `Water test ${Date.now()}`;
   const today = new Date();
@@ -28,7 +25,7 @@ test('daily habits retain checkmarks, edit targets and fit phone and desktop gri
     await cell.click();
     await expect(cell).toHaveAttribute('aria-checked', 'true');
 
-    await page.reload();
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(cell).toHaveAttribute('aria-checked', 'true');
     await row.getByRole('button', { name: `Options for ${name}` }).click();
     await page.getByRole('menuitem', { name: 'Edit habit' }).click();
@@ -53,7 +50,7 @@ test('daily habits retain checkmarks, edit targets and fit phone and desktop gri
 
     await cell.click();
     await expect(cell).toHaveAttribute('aria-checked', 'false');
-    await page.reload();
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(cell).toHaveAttribute('aria-checked', 'false');
     await page.getByRole('button', { name: 'Next month', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Monthly habit progress' })).toBeVisible();
@@ -63,10 +60,7 @@ test('daily habits retain checkmarks, edit targets and fit phone and desktop gri
     await expect(page.locator('.day-heading')).toHaveCount(29);
   } finally {
     if (created) {
-      await Promise.all([
-        page.waitForResponse((response) => response.url().includes('/api/v1/habits?') && response.request().method() === 'GET'),
-        page.goto('/habits'),
-      ]);
+      await page.goto('/habits', { waitUntil: 'domcontentloaded' });
       await expect(row).toBeVisible();
       await row.getByRole('button', { name: `Options for ${name}` }).click();
       await page.getByRole('menuitem', { name: 'Delete habit' }).click();

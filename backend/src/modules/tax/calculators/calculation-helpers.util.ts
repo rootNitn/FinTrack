@@ -15,7 +15,7 @@ import {
  * loss set-off). Debt STCG is NOT special-rate — it is added to normal slab income. */
 const EQUITY_STCG_RATE = 20;
 const EQUITY_LTCG_RATE = 12.5;
-const EQUITY_LTCG_EXEMPTION = 125000;
+export const EQUITY_LTCG_EXEMPTION = 125000;
 const DEBT_LTCG_RATE = 12.5;
 const PROPERTY_GAIN_RATE = 12.5;
 const GOLD_GAIN_RATE = 12.5;

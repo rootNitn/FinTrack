@@ -45,7 +45,7 @@
             <td class="p-1"><input type="number" formControlName="stampDuty" class="w-24 bg-transparent border rounded px-2 py-1" /></td>
             <td class="p-1"><input type="number" formControlName="transferCharges" class="w-24 bg-transparent border rounded px-2 py-1" /></td>
             <td class="p-1">
-              <button mat-icon-button type="button" (click)="removeRow($index)" [disabled]="rowsArray.length === 1">
+              <button mat-icon-button type="button" (click)="removeRow($index)" aria-label="Remove row" [disabled]="rowsArray.length === 1">
                 <mat-icon>delete</mat-icon>
               </button>
             </td>

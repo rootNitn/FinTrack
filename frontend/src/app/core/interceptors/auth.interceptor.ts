@@ -5,10 +5,25 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { TokenStorageService } from '../services/token-storage.service';
 
-const AUTH_FREE_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/forgot-password', '/auth/reset-password'];
+const AUTH_FREE_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/google-login',
+  '/auth/2fa/verify-login',
+];
 
 function isAuthFreePath(url: string): boolean {
   return AUTH_FREE_PATHS.some((path) => url.includes(path));
+}
+
+/** A refresh only ends the session when the server rejected the refresh token (401/403). A network
+ * failure or a 5xx on the refresh call must not log the user out. Non-HTTP errors come from the
+ * Android native session plugin, which only rejects when the stored session is unusable. */
+function refreshRejectedSession(error: unknown): boolean {
+  return !(error instanceof HttpErrorResponse) || error.status === 401 || error.status === 403;
 }
 
 /**
@@ -38,15 +53,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         authService.hasRefreshToken()
       ) {
         return authService.refresh().pipe(
-          switchMap((auth) => {
-            const retriedReq = req.clone({ setHeaders: { Authorization: `Bearer ${auth.accessToken}` } });
-            return next(retriedReq);
-          }),
-          catchError(async refreshError => {
-            await authService.invalidateSession();
-            await router.navigate(['/auth/login']);
+          // `catchError` sits on the refresh call itself: errors from the retried request below
+          // (a 400 validation error, 403, 500 …) must reach the caller without ending the session.
+          catchError(async (refreshError: unknown) => {
+            if (refreshRejectedSession(refreshError)) {
+              await authService.invalidateSession();
+              await router.navigate(['/auth/login']);
+            }
             throw refreshError;
-          })
+          }),
+          switchMap((auth) => next(req.clone({ setHeaders: { Authorization: `Bearer ${auth.accessToken}` } })))
         );
       }
       return throwError(() => error);

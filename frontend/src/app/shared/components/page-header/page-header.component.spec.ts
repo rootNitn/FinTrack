@@ -14,10 +14,15 @@ describe('PageHeaderComponent', () => {
 
     fixture = TestBed.createComponent(PageHeaderComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('title', 'Expenses');
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('renders the title', () => {
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain('Expenses');
   });
 });

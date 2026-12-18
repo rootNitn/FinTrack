@@ -4,8 +4,12 @@ const http = require('node:http');
 const { chromium } = require('@playwright/test');
 
 const adb = 'C:/Users/verma/AppData/Local/Android/Sdk/platform-tools/adb.exe';
-const apk = 'C:/Users/verma/Documents/my project/frontend/android/app/build/outputs/apk/debug/app-debug.apk';
-const writerApk = 'C:/Users/verma/Documents/my project/android-companion/app/build/outputs/apk/debug/app-debug.apk';
+// The store id (`applicationId`) differs from the code package, so `am start` needs the full activity class name.
+const APP_ID = 'com.lifetrack.health';
+const MAIN_ACTIVITY = `${APP_ID}/com.lifetrack.app.spike.MainActivity`;
+const apk = process.env['LIFETRACK_ANDROID_APK'] || 'C:/Users/verma/Documents/my project/frontend/android/app/build/outputs/apk/debug/app-debug.apk';
+const writerApk = process.env['LIFETRACK_HEALTH_WRITER_APK'] || 'C:/Users/verma/Documents/my project/android-companion/app/build/outputs/apk/debug/app-debug.apk';
+const writerAppId = 'com.lifetrack.health.writer';
 const api = 'http://localhost:4000/api/v1';
 const serial = process.env['ANDROID_SERIAL'] || 'emulator-5554';
 const debugUrl = process.env['CAPACITOR_CDP_URL'] || 'http://127.0.0.1:9222';
@@ -125,7 +129,7 @@ function setEmulatorNetwork(enabled) {
 async function waitForAppPid() {
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
-      const pid = adbRun(['shell', 'pidof', 'com.lifetrack.app.spike']);
+      const pid = adbRun(['shell', 'pidof', APP_ID]);
       if (pid) return pid.split(/\s+/)[0];
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 1000));
@@ -145,7 +149,7 @@ async function waitForEmulatorBoot(timeoutSeconds = 180) {
 }
 
 async function waitForScheduledHealthJob(timeoutSeconds = 30) {
-  const service = 'com.lifetrack.app.spike/androidx.work.impl.background.systemjob.SystemJobService';
+  const service = `${APP_ID}/androidx.work.impl.background.systemjob.SystemJobService`;
   for (let attempt = 0; attempt < timeoutSeconds; attempt++) {
     if (adbRun(['shell', 'dumpsys', 'jobscheduler']).includes(service)) return;
     await new Promise(resolve => setTimeout(resolve, 1000));
@@ -160,8 +164,8 @@ function parseAttributes(tag) {
 }
 
 async function runWriterAction(buttonLabel, expectedStatus) {
-  adbRun(['shell', 'am', 'force-stop', 'com.lifetrack.health']);
-  adbRun(['shell', 'am', 'start', '-n', 'com.lifetrack.health/.HealthRecordTestWriterActivity']);
+  adbRun(['shell', 'am', 'force-stop', writerAppId]);
+  adbRun(['shell', 'am', 'start', '-n', `${writerAppId}/com.lifetrack.health.HealthRecordTestWriterActivity`]);
   let button;
   for (let attempt = 0; attempt < 20; attempt++) {
     try {
@@ -749,7 +753,7 @@ async function grantStepsOnly(page) {
   } catch {
     const status = await page.evaluate(() => window.Capacitor.nativePromise('HealthBridge', 'getHealthConnectionStatus', {}));
     if (status.grantedMetrics.length === 1 && status.grantedMetrics[0] === 'STEPS' && status.backgroundReadGranted === expectedBackground) return;
-    throw new Error('Permission prompt did not appear and existing grants do not match the requested smoke mode');
+    throw new Error(`Health Connect permission prompt did not appear (granted metrics: ${status.grantedMetrics.join(', ') || 'none'}, background available: ${status.backgroundReadAvailable}, background granted: ${status.backgroundReadGranted})`);
   }
   const nodeTags = () => [...xml.matchAll(/<node\b[^>]*>/g)].map(match => parseAttributes(match[0]));
   const backgroundPrompt = nodeTags().find(node => /access data in the background/i.test(node.text || ''));
@@ -799,7 +803,7 @@ async function grantStepsOnly(page) {
 
 async function main() {
   if (process.argv.includes('--cleanup-only')) {
-    adbRun(['shell', 'am', 'start', '-n', 'com.lifetrack.app.spike/.MainActivity']);
+    adbRun(['shell', 'am', 'start', '-n', MAIN_ACTIVITY]);
     const pid = await waitForAppPid();
     adbRun(['forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`]);
     browser = await connectWebView();
@@ -832,7 +836,7 @@ async function main() {
 
   adbRun(['reverse', 'tcp:4000', 'tcp:4000']);
   if (skipInstall) {
-    if (!adbRun(['shell', 'pm', 'path', 'com.lifetrack.app.spike']).startsWith('package:')) {
+    if (!adbRun(['shell', 'pm', 'path', APP_ID]).startsWith('package:')) {
       throw new Error('Cannot skip APK install because LifeTrack is not installed');
     }
   } else {
@@ -840,13 +844,13 @@ async function main() {
   }
   if (!backgroundSmoke && !uiOnly) {
     adbRun(['install', '-r', writerApk]);
-    const writerPackage = adbRun(['shell', 'dumpsys', 'package', 'com.lifetrack.health']);
+    const writerPackage = adbRun(['shell', 'dumpsys', 'package', writerAppId]);
     if (!/android\.permission\.health\.WRITE_STEPS:\s*granted=true/.test(writerPackage)) {
       throw new Error('Grant Steps write access to LifeTrack Health in Health Connect settings before the record-mutation smoke');
     }
   }
-  adbRun(['shell', 'am', 'force-stop', 'com.lifetrack.app.spike']);
-  adbRun(['shell', 'am', 'start', '-n', 'com.lifetrack.app.spike/.MainActivity']);
+  adbRun(['shell', 'am', 'force-stop', APP_ID]);
+  adbRun(['shell', 'am', 'start', '-n', MAIN_ACTIVITY]);
   const pid = await waitForAppPid();
   adbRun(['forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`]);
   browser = await connectWebView();
@@ -1164,7 +1168,7 @@ async function main() {
   if (logoutRaceSmoke) {
     adbRun(['shell', 'input', 'keyevent', '3']);
     await waitFor(workerRefreshProxy.refreshSeen, 45000, 'WorkManager did not start its held refresh request');
-    adbRun(['shell', 'am', 'start', '-n', 'com.lifetrack.app.spike/.MainActivity']);
+    adbRun(['shell', 'am', 'start', '-n', MAIN_ACTIVITY]);
     const logoutResponse = testPage.waitForResponse(response => response.url().endsWith('/auth/logout'), { timeout: 30000 });
     await testPage.evaluate(() => {
       const navbar = document.querySelector('app-navbar');
@@ -1268,9 +1272,17 @@ async function main() {
       console.log('PASS: UI refresh rotated the Keystore token while WorkManager sync was queued');
     }
     adbRun(['shell', 'input', 'keyevent', '3']);
-    const foregroundActivity = adbRun(['shell', 'dumpsys', 'activity', 'activities'])
-      .split(/\r?\n/).find(line => line.includes('topResumedActivity='));
-    if (!foregroundActivity || foregroundActivity.includes('com.lifetrack.app.spike')) {
+    let appIsBackgrounded = false;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const focusedWindow = adbRun(['shell', 'dumpsys', 'window'])
+        .split(/\r?\n/).find(line => line.includes('mCurrentFocus=Window'));
+      if (focusedWindow && !focusedWindow.includes(APP_ID)) {
+        appIsBackgrounded = true;
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    if (!appIsBackgrounded) {
       throw new Error('LifeTrack remained foregrounded after the Home action');
     }
     if (recoverySmoke) {
@@ -1290,7 +1302,7 @@ async function main() {
         emulatorNetworkDisabled = true;
         await waitForNoDefaultNetwork();
         if (launchAfterReboot) {
-          adbRun(['shell', 'am', 'start', '-n', 'com.lifetrack.app.spike/.MainActivity']);
+          adbRun(['shell', 'am', 'start', '-n', MAIN_ACTIVITY]);
           await waitForAppPid();
           adbRun(['shell', 'input', 'keyevent', '3']);
           await waitForScheduledHealthJob();
@@ -1303,11 +1315,11 @@ async function main() {
         }
         console.log('PASS: emulator rebooted before WorkManager reported success');
       } else {
-        adbRun(['shell', 'am', 'kill', 'com.lifetrack.app.spike']);
+        adbRun(['shell', 'am', 'kill', APP_ID]);
         let processRestarted = false;
         for (let attempt = 0; attempt < 20; attempt++) {
           try {
-            const currentPid = adbRun(['shell', 'pidof', 'com.lifetrack.app.spike']);
+            const currentPid = adbRun(['shell', 'pidof', APP_ID]);
             if (currentPid && !currentPid.split(/\s+/).includes(pid)) { processRestarted = true; break; }
           } catch { processRestarted = true; break; }
           await new Promise(resolve => setTimeout(resolve, 250));
@@ -1340,7 +1352,7 @@ async function main() {
         adbRun(['forward', '--remove', 'tcp:9222']);
       }
     }
-    adbRun(['shell', 'am', 'start', '-n', 'com.lifetrack.app.spike/.MainActivity']);
+    adbRun(['shell', 'am', 'start', '-n', MAIN_ACTIVITY]);
     if (recoverySmoke) {
       const restartedPid = await waitForAppPid();
       adbRun(['forward', 'tcp:9222', `localabstract:webview_devtools_remote_${restartedPid}`]);
@@ -1385,19 +1397,19 @@ async function main() {
   } else if (!logoutRaceSmoke) {
     writerRecordExists = true;
     await runWriterAction('WRITE 1234 TEST STEPS', 'Wrote 1234 synthetic test steps');
-    adbRun(['shell', 'am', 'start', '-n', 'com.lifetrack.app.spike/.MainActivity']);
+    adbRun(['shell', 'am', 'start', '-n', MAIN_ACTIVITY]);
     await page.getByRole('button', { name: 'Sync now', exact: true }).waitFor({ timeout: 15000 });
     let syncAt = await syncAndAssertSteps(auth.accessToken, 1234, null);
     console.log('PASS: foreground Changes API sync imported 1,234 synthetic Steps');
 
     await runWriterAction('UPDATE TO 2345 TEST STEPS', 'Wrote 2345 synthetic test steps');
-    adbRun(['shell', 'am', 'start', '-n', 'com.lifetrack.app.spike/.MainActivity']);
+    adbRun(['shell', 'am', 'start', '-n', MAIN_ACTIVITY]);
     syncAt = await syncAndAssertSteps(auth.accessToken, 2345, syncAt);
     console.log('PASS: updated Health Connect record reached the backend as 2,345 Steps');
 
     await runWriterAction('DELETE TEST STEPS', 'Deleted synthetic test steps');
     writerRecordExists = false;
-    adbRun(['shell', 'am', 'start', '-n', 'com.lifetrack.app.spike/.MainActivity']);
+    adbRun(['shell', 'am', 'start', '-n', MAIN_ACTIVITY]);
     await syncAndAssertSteps(auth.accessToken, 0, syncAt);
     console.log('PASS: Health Connect deletion removed the imported Steps total');
   }
@@ -1443,7 +1455,7 @@ main().catch(error => {
   if (browser) await browser.close().catch(() => undefined);
   if (!disconnected && connectionId) {
     try {
-      adbRun(['shell', 'am', 'start', '-n', 'com.lifetrack.app.spike/.MainActivity']);
+      adbRun(['shell', 'am', 'start', '-n', MAIN_ACTIVITY]);
       const pid = await waitForAppPid();
       adbRun(['forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`]);
       const cleanupBrowser = await connectWebView();

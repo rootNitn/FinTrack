@@ -1,5 +1,5 @@
 jest.mock("../../config/prisma", () => ({
-  prisma: { marketRate: { findMany: jest.fn(), upsert: jest.fn() } },
+  prisma: { marketRate: { findMany: jest.fn(), upsert: jest.fn() }, backgroundJobStatus: { upsert: jest.fn() } },
 }));
 jest.mock("../../config/logger", () => ({
   logger: { error: jest.fn(), info: jest.fn() },
@@ -15,6 +15,10 @@ describe("market rates availability", () => {
     jest.spyOn(global, "fetch").mockRejectedValue(new Error("Provider unavailable"));
     await expect(marketRatesService.getLatestRates()).rejects.toMatchObject({ statusCode: 503 });
     expect(prisma.marketRate.upsert).not.toHaveBeenCalled();
+    expect(prisma.backgroundJobStatus.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      where: { jobId: "marketRates" },
+      update: expect.objectContaining({ result: "FAILED", lastSuccessAt: undefined }),
+    }));
   });
 
   test("fetches all six quotes with a timeout and caches five display rates", async () => {

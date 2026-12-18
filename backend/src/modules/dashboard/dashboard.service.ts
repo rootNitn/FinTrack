@@ -1,10 +1,14 @@
+import { InvestmentStatus } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { serializeInvestment } from "../investments/investments.service";
 import { computeGoalProgress, computeRoiPercent, computeUserNetWorth, round2 } from "../../utils/finance-calculations.util";
+import { localMonthKey, trailingMonths } from "./dashboard-months.util";
 
-function monthKey(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-}
+// SOLD/MATURED/CLOSED rows (e.g. redemptions from a broker import) are history, not holdings —
+// counting them inflated "invested", "current value" and the allocation charts.
+const HELD = { status: InvestmentStatus.ACTIVE };
+
+const monthKey = localMonthKey;
 
 function startOfMonth(date = new Date()) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
@@ -17,7 +21,7 @@ function endOfMonth(date = new Date()) {
 export const dashboardService = {
   async getKpis(userId: string) {
     const [investments, bankAccounts, goals, monthIncome, monthExpense] = await Promise.all([
-      prisma.investment.findMany({ where: { userId } }),
+      prisma.investment.findMany({ where: { userId, ...HELD } }),
       prisma.bankAccount.findMany({ where: { userId } }),
       prisma.goal.findMany({ where: { userId } }),
       prisma.income.aggregate({
@@ -60,7 +64,7 @@ export const dashboardService = {
   },
 
   async getAssetAllocation(userId: string) {
-    const investments = await prisma.investment.findMany({ where: { userId } });
+    const investments = await prisma.investment.findMany({ where: { userId, ...HELD } });
     const byCategory = new Map<string, number>();
     investments.forEach((inv) => {
       byCategory.set(inv.category, (byCategory.get(inv.category) ?? 0) + Number(inv.currentValue));
@@ -81,7 +85,7 @@ export const dashboardService = {
   },
 
   async getCurrentVsTarget(userId: string) {
-    const investments = await prisma.investment.findMany({ where: { userId, targetValue: { not: null } } });
+    const investments = await prisma.investment.findMany({ where: { userId, ...HELD, targetValue: { not: null } } });
     const byCategory = new Map<string, { current: number; target: number }>();
     investments.forEach((inv) => {
       const entry = byCategory.get(inv.category) ?? { current: 0, target: 0 };
@@ -97,7 +101,7 @@ export const dashboardService = {
   },
 
   async getProfitByCategory(userId: string) {
-    const investments = await prisma.investment.findMany({ where: { userId } });
+    const investments = await prisma.investment.findMany({ where: { userId, ...HELD } });
     const byCategory = new Map<string, number>();
     investments.forEach((inv) => {
       const profit = Number(inv.currentValue) - Number(inv.principalAmount);
@@ -140,37 +144,33 @@ export const dashboardService = {
   },
 
   async getIncomeVsExpense(userId: string) {
-    const sixMonthsAgo = new Date();
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
-    sixMonthsAgo.setDate(1);
+    const months = trailingMonths(6);
 
     const [incomes, expenses] = await Promise.all([
-      prisma.income.findMany({ where: { userId, date: { gte: sixMonthsAgo } } }),
-      prisma.expense.findMany({ where: { userId, date: { gte: sixMonthsAgo } } }),
+      prisma.income.findMany({ where: { userId, date: { gte: months[0].start } } }),
+      prisma.expense.findMany({ where: { userId, date: { gte: months[0].start } } }),
     ]);
 
-    const byMonth = new Map<string, { income: number; expense: number }>();
+    // Every month of the window is present, so a month with no entries reads as zero and the last item is always the current month.
+    const byMonth = new Map<string, { income: number; expense: number }>(months.map((month) => [month.key, { income: 0, expense: 0 }]));
     incomes.forEach((i) => {
-      const key = monthKey(i.date);
-      const entry = byMonth.get(key) ?? { income: 0, expense: 0 };
-      entry.income += Number(i.amount);
-      byMonth.set(key, entry);
+      const entry = byMonth.get(monthKey(i.date));
+      if (entry) entry.income += Number(i.amount);
     });
     expenses.forEach((e) => {
-      const key = monthKey(e.date);
-      const entry = byMonth.get(key) ?? { income: 0, expense: 0 };
-      entry.expense += Number(e.amount);
-      byMonth.set(key, entry);
+      const entry = byMonth.get(monthKey(e.date));
+      if (entry) entry.expense += Number(e.amount);
     });
 
-    return Array.from(byMonth.entries())
-      .sort(([a], [b]) => (a < b ? -1 : 1))
-      .map(([label, v]) => ({ label, income: round2(v.income), expense: round2(v.expense) }));
+    return months.map(({ key }) => {
+      const v = byMonth.get(key)!;
+      return { label: key, income: round2(v.income), expense: round2(v.expense) };
+    });
   },
 
   async getTopInvestments(userId: string, take = 10) {
     const investments = await prisma.investment.findMany({
-      where: { userId },
+      where: { userId, ...HELD },
       orderBy: { currentValue: "desc" },
       take,
     });

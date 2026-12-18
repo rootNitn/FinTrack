@@ -78,6 +78,7 @@ to start the app locally instead of opening two separate terminals.
 | `credit-cards` | Credit card tracking with credit-limit/outstanding/utilization/available-credit calculations, statement and payment history, due-date reminders, rewards, cashback, and billing-cycle support |
 | `fd` | Fixed Deposit bank/rate directory, comparison across 13 seeded providers, FD portfolio tracking, maturity notifications |
 | `market-rates` | Fetches and caches live equity/index quotes from Yahoo Finance |
+| `news` | Market & finance headlines aggregated from publishers' public RSS/Atom feeds (see §6l) |
 | `ai-insights` | Rule-based (non-LLM) financial insights/recommendations engine with explanations and supporting-data links |
 | `analytics` | Aggregated analytics/reporting data for dashboards |
 | `dashboard` | Combined summary data for the main dashboard view, including the Financial Snapshot and explainable health category scores |
@@ -94,9 +95,10 @@ to start the app locally instead of opening two separate terminals.
 | `support-tickets` | Help Desk — user-reported ERROR/SUGGESTION/DOUBT tickets, AI-auto-answered doubts, admin respond flow (see §6i) |
 | `health` | Standalone wellness tracker (body metrics, vitals, workouts, medications, appointments, health goals, lab report OCR) — unrelated to finance, included for household completeness (see §6e) |
 | `tax` | Indian Income Tax calculator & tax-planning module — full old-vs-new regime comparison, DB-driven slabs/rebate/surcharge/cess/deduction rules (no hardcoded values), save/history of calculations, Excel/PDF export, and an admin-only rules-management API (see §6b) |
+| `itr-filing` | Guided ITR-1 / ITR-2 / ITR-3 / ITR-4 filing — document pre-fill (AIS, Form 16, salary slips, capital-gain transactions), form selection, and a schedule-wise Excel/PDF data pack to file on the Income Tax portal (see §6c) |
 | `financial-health` | Weighted Financial Health score across 10 categories (Emergency Fund, Debt Health, Savings Rate, Asset Allocation/Rebalancing, Diversification, Retirement Readiness, Goal Funding, Insurance, Tax Efficiency, Investment Discipline) plus non-scored rules-of-thumb benchmarks and a Top-3 Action Plan (see §6d) |
 | `financial-level` | 6-tier "Financially Vulnerable → Wealthy" classification built on top of the Financial Health score plus 7 gated progression requirements (emergency fund, savings rate, debt ratio, income dependency, goal progress, FI progress, passive-income coverage), income diversification/passive-income breakdown, and a Financial Independence estimate (see §6k) |
-| `business` | Multi-business tracking with a manufacturing-first roadmap; currently includes legacy ledger tracking and the double-entry accounting foundation. See `BUSINESS_TRACKING_PLAN.md`. |
+| `business` | Multi-business tracking with a manufacturing-first roadmap; currently includes legacy ledger tracking and the double-entry accounting foundation, plus a removable sample shop for new users (see §6m). See `BUSINESS_TRACKING_PLAN.md`. |
 
 All modules follow the same layered pattern: `*.routes.ts` → `*.controller.ts` → `*.service.ts`
 (+ `*.dto.ts` for Zod validation schemas). Routes are mounted under `/api/v1` (see `modules/router.ts`).
@@ -117,8 +119,17 @@ All modules follow the same layered pattern: `*.routes.ts` → `*.controller.ts`
 | `fd-portfolio-notifications.job` | FD portfolio related notifications |
 | `monthly-summary.job` | Generates a monthly financial summary notification |
 | `market-rates-refresh.job` | Refreshes cached live equity/index quotes |
+| `news-refresh.job` | Every 2 hours 06:00–22:00 — pulls fresh headlines from the news feeds and prunes articles older than 14 days (see §6l) |
 | `investment-comparison-live-refresh.job` | Refreshes trailing CAGR rates used by the Investment Comparison tool |
 | `investment-price-refresh.job` | **Refreshes currentNav/currentValue for Stock/Mutual Fund holdings** (see §6) |
+
+**Timezone.** All cron expressions run in `APP_TIMEZONE` (default `Asia/Kolkata`), and `config/env.ts` also
+pins `process.env.TZ` to it, so "daily 07:00" means 07:00 IST and local-date maths (`setHours`, month
+boundaries) agree regardless of the host's clock (Render runs in UTC). Set `APP_TIMEZONE` to change it.
+`scheduler.ts` runs the jobs of one group independently (a failing job is logged and doesn't stop the
+others); the recurring expense/income/investment jobs also isolate each template, step from the template's
+original start date (a day-31 schedule recovers to the 31st instead of drifting to the 28th) and carry
+`familyMemberId` onto generated expenses.
 
 ---
 
@@ -285,7 +296,48 @@ Frontend `tax/reports` page (report-type picker + export buttons).
 `mat-stepper` wizard that orchestrates the above features client-side in sequence — (1) upload
 documents, (2) run reconciliation checks, (3) jump to the Tax Calculator for regime comparison,
 (4) generate Tax Saving Planner suggestions, (5) load the dashboard summary and jump to Reports for
-export — without introducing any new backend "god endpoint".
+export, (6) open the guided ITR filing flow — without introducing any new backend "god endpoint".
+
+**Guided ITR filing** (`backend/src/modules/itr-filing/`, frontend `tax/itr-filing/`, route
+`/tax/itr-filing`, PRO plan; sidebar "File Your ITR"): a 5-step `mat-stepper` that takes a user from
+"upload your AIS" to a schedule-wise **ITR-1 / ITR-2 / ITR-3 / ITR-4 data pack** ready for the
+Income Tax e-filing portal. The app does **not** e-file — the Income Tax Department offers no public
+submission API (that needs ERI registration) — and it does not emit the portal's offline-utility
+JSON; it prepares every value, a checklist and Excel/PDF packs, and the user submits and e-verifies
+on the portal.
+1. **Upload documents** — AIS (recommended), Form 16, Form 26AS, salary slips (reuses the
+   `tax-imports` API and password dialog). Optional: "Continue without documents".
+2. **Confirm details** — `GET /itr-filing/prefill?financialYearCode=` returns ready-to-calculate
+   `TaxCalculationInput` built by `itr-prefill.builder.ts`: annual salary from Form 16, else AIS;
+   the basic/HRA/allowance split from salary slips (annualised ×12/months only when no annual
+   document exists); employee PF → 80C; AIS interest/dividend; capital-gain transactions bucketed
+   into the calculator's fields; age from the profile date of birth at 31 March. AIS business
+   receipts are a *turnover hint*, never profit. Returns plain-language `notes` and the latest saved
+   calculation so returning users resume. `itr-details-step` renders the form from the data-driven
+   `TAX_INPUT_GROUPS` config (with a presumptive-income helper for 44AD/44ADA).
+3. **Choose regime** — `POST /tax/calculate` old-vs-new cards; `POST /tax/save` stores the choice
+   (`label: "Filing wizard"`).
+4. **Find the form** — five yes/no `declarations` the data can't answer (multiple house properties,
+   foreign assets, director, unlisted shares, brought-forward losses) → `POST /itr-filing/draft`.
+   `itr-eligibility.util.ts` `determineItrForm()`: ITR-1 when every simplified-form condition holds
+   (resident, income ≤ ₹50L, only LTCG u/s 112A ≤ ₹1.25L, agricultural income ≤ ₹5,000, no VDA…);
+   ITR-4 when business income is presumptive and the same conditions hold; ITR-3 for books-based
+   business/profession income or presumptive income that fails a condition; otherwise ITR-2. Every
+   failing condition is listed. Limits are constants (AY 2025-26 onwards), not DB-driven.
+5. **Review & file** — `itr-pack-view`: KPI totals, filing-window message, checklist (attention
+   items first), expandable schedules with one-tap copy, Excel/PDF (`POST
+   /itr-filing/draft/export/{excel,pdf}`), step-by-step portal instructions and a portal link.
+
+`itr-draft.builder.ts` is a pure `buildItrDraft()` (no I/O, unit-tested against the real tax
+engine): General info, Schedule S/HP/BP/CG/VDA/OS/EI/VI-A, Part B-TI, Part B-TTI, Schedule TDS/TCS/IT
+and a readiness checklist (missing imports, reconciliation warnings, salary vs Form 16,
+interest/dividend vs AIS, capital gains vs transactions, stale calculation, tax payable/refund,
+books of account for ITR-3, turnover limits for ITR-4). It reuses the calculator helpers
+(`computeSalaryIncome`, `computeHouseProperty`, …) so figures match the saved calculation. Form 16
+records are de-duplicated per employer TAN because re-uploads create new rows.
+`itr-deadlines.util.ts` derives the 31 Jul / 31 Dec windows, the Sec 234F fee and Sec 288B ₹10
+rounding. Not covered: ITR-3 profit & loss / balance-sheet schedules, Schedule AL/FA/BFLA/CFL
+(flagged in the checklist instead).
 
 ---
 
@@ -335,8 +387,9 @@ with its own routes/service (`body-metrics`, `vitals`, `workouts`, `daily-log`, 
 - **Workouts** — type (cardio/strength/yoga/sports/etc.), duration, calories, distance.
 - **Daily Wellness Log** — one row per user per calendar day: water intake, sleep hours, steps.
 - **Medications** — name/dosage/schedule (JSON array of "HH:mm" times)/active flag, plus a separate
-  `MedicationLog` adherence table; reminders fire from their own `*/10 * * * *` cron group (not the
-  shared daily 07:00 job group) so per-time-of-day reminders actually land close to the scheduled time.
+  `MedicationLog` adherence table; reminders fire from their own `*/5 * * * *` cron group (not the
+  shared daily 07:00 job group) so per-time-of-day reminders land within 5 minutes of the scheduled time
+  (each "HH:mm" falls into exactly one tick, evaluated in `APP_TIMEZONE`).
 - **Doctor Appointments** — doctor/specialty/date/location/status, with reminders on the shared
   daily 07:00 cron group.
 - **Health Goals** — target-seeking metrics (e.g. weight target) use a closeness ratio
@@ -468,13 +521,180 @@ shared `computeUserNetWorth`) on every request — nothing here is cached or pre
 
 ---
 
+## 6l. Market News (`backend/src/modules/news/`, frontend `features/news/`)
+
+A **Market News** page (`/news`, under *Wealth*) with a daily-refreshed feed of headlines for stocks,
+mutual funds, bonds, the economy, personal finance (tax, EPF, FD…) and gold/commodities. It is available
+to every signed-in user on any plan — headlines are public information — and is deliberately not in the
+Android app's route allow-list yet.
+
+- **Sources** (`news.feeds.ts`): public RSS/Atom feeds from Economic Times, Mint, BusinessLine, RBI and
+  SEBI, plus Google News search feeds (bonds, mutual funds, gold, tax) to cover topics no single
+  publisher feed does. Aggregator results are accepted only from the `TRUSTED_PUBLISHERS` allow-list and
+  publisher aliases are normalised ("Livemint" → "Mint"). SEBI's legal orders are filtered out
+  (`excludeTitle`). Business Standard and Moneycontrol block automated readers and are **not** fetched —
+  add a licensed feed in `news.feeds.ts` if you get one. To add a source, add one entry to `NEWS_FEEDS`.
+- **Storage / copyright:** only the headline, a ≤280-character plain-text snippet, the publisher name, the
+  link back and the picture URL the publisher's own feed supplies are stored (`NewsArticle`, deduplicated by
+  canonical URL with tracking parameters stripped). Pictures are hot-linked from the publisher, never copied.
+  Every headline links out to the publisher; the page carries a "not investment advice" note. Only
+  `http(s)` links are stored.
+- **Pictures** (`imageOf` / `safeImageUrl` in `news.util.ts`): read from `<enclosure>` (Economic Times),
+  `<media:content>` (Mint, BusinessLine) or `<media:thumbnail>`; non-image media is skipped. Only the
+  publisher CDNs in `NEWS_IMAGE_HOSTS` (`news.feeds.ts`) are accepted, `http` is upgraded to `https`, and the
+  same list feeds the Content-Security-Policy `img-src` in `app.ts` (production serves the SPA and API from
+  one origin, so an image host that is not listed there is blocked). **When adding a feed, add its image
+  host to `NEWS_IMAGE_HOSTS`.** RBI, SEBI and Google News carry no pictures. Because `createMany` skips
+  rows that already exist, each refresh also fills in missing pictures on stored articles (`backfillImages`).
+- **Categorisation** (`news.util.ts` `classifyNews`): a feed's own category is kept when specific (Stocks,
+  Mutual funds, Bonds, Commodities); headlines from general feeds are moved by keyword rules (e.g. "debt
+  funds" → Mutual funds, "G-sec yield" → Bonds, market wraps stay in Markets, single-company news → Stocks).
+  When an article arrives from several feeds the most specific category wins.
+- **Freshness:** the `news-refresh.job` cron runs every 2 hours from 06:00 to 22:00 (`APP_TIMEZONE`).
+  Because hosts like Render's free tier sleep, `GET /news` also refreshes on demand: if nothing is stored it
+  waits for the first fetch; if the data is >2 h old it serves what it has and refreshes in the background.
+  Concurrent refreshes share one run, a failed run never empties the page, and a feed that fails is just
+  logged. Articles older than 14 days are neither ingested nor kept.
+- **API:** `GET /api/v1/news?category=&q=&page=&limit=` → `{ items, lastUpdatedAt }` + pagination `meta`
+  (newest first; `limit` ≤ 50, `q` ≤ 80 chars).
+- **UI:** a magazine-style layout. A large **Top story** card (the newest of the first eight with a
+  picture; hidden while searching or with fewer than three stories) is followed by a responsive card grid
+  (1 column on phones, 2 on tablets, 3 on desktop, 4 on very wide screens): picture, topic chip, headline,
+  summary, publisher and time; the whole card is one link (stretched-link pattern) that opens the
+  publisher's page. A story without a picture, or whose picture fails to load, shows a topic-coloured
+  gradient tile with the topic icon (`NEWS_CATEGORY_STYLES`). Also: category tabs, debounced search,
+  "Load more", relative timestamps, skeleton-card loading, empty/error states, dark mode. Requests go
+  through `switchMap`, so a slow response for a previous tab never replaces the current one.
+- **Landing page** (`features/landing/`): copy for the feature grid, plans, comparison table and FAQ lives in
+  `landing.config.ts`; the demo sections live in `landing.component.{ts,html}`. Market News has its own
+  `#news` section (a made-up top story + card grid that reuses `NEWS_CATEGORY_STYLES`, labelled "Demo
+  preview" — it never shows real publisher headlines or photos), a feature card, a "Market News" row in the
+  Free plan and the comparison table, and FAQ entries (also one about Business Operations' Simple mode and
+  sample shop). With seven nav links the desktop nav needs `lg` (≥1024px); below that the hamburger menu is
+  used. Keep the feature-card count a multiple of four (32 now) so the 4-column grid has no short last row.
+
+---
+
+## 6m. Business Finance for first-time owners (frontend `features/business/`, `POST/DELETE /businesses/sample`)
+
+The Business Finance page (`/business`) covers manufacturing, retail, services and mixed businesses, so
+it is easy to get lost in. These pieces make it approachable without removing any capability:
+
+- **Simple / Advanced mode** (`advancedMode`, remembered in `localStorage` key `business:advanced-mode`,
+  default Simple). Simple shows the essentials with everyday wording; Advanced adds the quick-action cards,
+  *Journal approvals*, *Migrate ledger*, the chart of accounts, journal entry form/history and the trial
+  balance / balance sheet / general ledger reports. Wording lives in `business-guidance.util.ts`
+  (`BUSINESS_TERMS`: `simple` vs `technical` label plus a one-line `help` text), so a new term is one entry.
+  `<app-help-tip>` (shared) shows that help on hover, focus or tap.
+- **Tabs** are named for the business type in Simple mode (*Overview · Stock / Work / Stock & work · Sales ·
+  Profit & reports*; *Operations* and *Accounting* in Advanced) with a one-line description under them.
+- **Setup guide** (`BusinessSetupGuideComponent`, steps from `setupSteps()`): a "Get started" checklist
+  whose steps depend on the business type and are ticked from records that already exist (products, stock
+  movements, customers, invoices, service clients/projects) — nothing extra is stored except a per-business
+  "hidden" flag (`business:guide-dismissed:<id>`). Only the next step has a button; it opens the right tab
+  and scrolls to the form. It hides itself when every step is done and can be reopened from "Setup guide".
+- **In plain words** (`BusinessSummaryComponent`, `plainSummary()`): sales, profit kept, unpaid invoices and
+  low stock as plain sentences, from the posted accounting summary, the ageing report and the product list.
+  The four "recorded by hand" cards below it still come from the older quick entries (*Add entry*) and are
+  labelled as such.
+- **Sample shop** (`business-sample.service.ts`): "Try a sample shop" creates a demo retail business
+  (`BusinessProfile.isSample`) through the normal services — products, a supplier, a received purchase
+  order, two customers, a paid and an unpaid invoice, one low-stock product — so every screen has data.
+  `POST /businesses/sample` is idempotent (one sample per user) and rolls back a half-built demo.
+  `DELETE /businesses/sample/:businessId` removes it in one transaction and **refuses any business that is
+  not a sample**. Child tables are cleared before their `Restrict` parents (`DELETE_STEPS`); a unit test
+  reads the Prisma schema and fails if a new business table adds a `Restrict` link that order does not
+  cover. Real businesses still cannot be deleted this way.
+- **First-visit tour** (`BusinessTourComponent`): a short, non-blocking walkthrough that highlights the
+  real controls (reusing the global `onboarding-tour-target` style). It shows once per user
+  (`ft:business-tour-completed:<userId>`), never on top of the app-wide onboarding tour, and "How it
+  works" reopens it. Steps whose target is not on screen are skipped.
+- Also fixed on this page: the header **Add entry** button now switches to the tab that holds the form,
+  and the inventory table and expiry alerts no longer show on every tab.
+
+---
+
+## 6n. Full-app QA pass (layout, dashboard data, forms, tests)
+
+A page-by-page sweep (≈66 routes on desktop, 32 at 390px, plus form/calculator flows) fixed:
+
+- **Sidebar width**: Material's `.mat-drawer` width variable overrode Tailwind's `w-64` (sidebar was 360px).
+  `shell.component.scss` sets `--mat-sidenav-container-width: 16rem`.
+- **KPI cards** (`shared/components/kpi-card`): the card is a CSS container (`container-type: inline-size`);
+  under 200px it stacks the icon above the text and scales the value with `cqw`. Label/value wrap and carry
+  a `title` tooltip, so large figures such as `₹54,74,429` are never ellipsised.
+- **Data tables** (`app-data-table`): the `actions` column is `stickyEnd` + `nowrap`, so Edit/Delete stay
+  visible on wide tables (Investments, Goals…). Note it overlays the right-most columns until you scroll.
+- **Dashboard "This Month"** was showing the last month *with data*. `getIncomeVsExpense` now returns the
+  trailing six calendar months including empty ones (`dashboard-months.util.ts`, unit-tested). Analytics'
+  income-vs-expense chart intentionally still honours the chosen date range and skips empty months.
+- **Calendar** fetched only the first 100 rows per source; `CalendarService.fetchAll()` now pages through all.
+- **Forms**: numeric fields with `min`/`max` validators (credit card, statement, goal, expense, FD) now show a
+  `<mat-error>` instead of turning red silently. Tax result charts render lazily (`matTabContent`) so ECharts
+  no longer warns about a zero-size container.
+- **Unit tests**: the 23 stale Angular boilerplate specs were repaired using the shared
+  `frontend/src/app/testing/test-providers.ts` (`TEST_PROVIDERS` for HTTP/router/animations,
+  `dialogProviders(data)` for `MatDialogRef` + `MAT_DIALOG_DATA`); required-input components get
+  `fixture.componentRef.setInput(...)`. Full suite: 94 passing.
+
+---
+
+## 6o. Android app vs web (what is and is not in the Android build)
+
+The Android app is the same Angular code in a Capacitor shell (`Capacitor.isNativePlatform()` switches the
+behaviour), deliberately reduced to a **finance-tracking + health companion**:
+
+- **Pages:** `ANDROID_SHELL_PAGES` (`frontend/src/app/android-pages.ts`) lists the 37 authenticated pages the
+  Android router serves; `app.config.ts` filters the route table with it (plus `auth/*` and `/onboarding`).
+  Any other URL falls through to `**` and **silently redirects to the dashboard**. Web has 70 such pages, so
+  33 are web-only (29 excluding admin): Calendar, Upcoming Bills, Family Members, Reports, Calculators (all),
+  Market News, Business Finance, Help Desk, FD calculator/compare/ladder, the Tax suite (11) and Billing/Admin.
+  Android includes the investment pages (Stocks, Crypto, Investment Comparison), Analytics, Financial
+  Health, Financial Level and AI Features, which are plan-gated (Plus/Pro) like on the web.
+- **Plan-gated pages:** `planGuard` sends a web user to `/billing/upgrade`. Android has no billing page (and
+  Google Play requires its own billing for purchases), so there it shows a toast ("This feature is part of the
+  Plus plan.") and stays on the current page — or opens the dashboard if it is the first navigation. The plan
+  "Upgrade" button (profile page, navbar menu) is web-only for the same reason.
+- **Navigation:** no sidebar. A bottom bar (Home / Finance / Health / More) lists the pages above
+  (`financeLinks` / `moreLinks` in `shell.component.ts`; the Finance panel scrolls); the navbar search on
+  Android is filtered from `ANDROID_SHELL_PAGES`, so it cannot drift from the router.
+- **Android-only:** Health Connect sync (`HealthBridge` plugin, `health-connection` component), a Keystore-backed
+  session vault (`SessionVault`), native Google sign-in, and file export through Filesystem/Share.
+- **Rule:** UI that Android shows must not link to a page outside `ANDROID_SHELL_PAGES` — guard the link with
+  `Capacitor.isNativePlatform()` or add the page to the list. `android-pages.spec.ts` checks that every listed
+  page exists and that every bottom-bar link is listed. (Fixed in the parity audit: the plan "Upgrade" button and
+  menu item, the FD "Compare Banks" button, the post-registration `/onboarding` redirect, and the
+  delete-account redirect to `/login`.)
+- **Testing Android UI in a desktop browser:** a Playwright init script that defines `window.androidBridge` and a
+  stub `window.Capacitor` (`PluginHeaders` for `SessionVault`/`HealthBridge`/`SocialLogin`, `nativePromise`
+  returning canned data, vault token kept in `sessionStorage`) makes the real app run its native code paths.
+- **Known leftovers:** the Health dashboard hides its "Reports" tile on Android although `health/reports*` are
+  routed, so lab reports are unreachable there (left as is by choice).
+- **App identity:** the installed app is **"LifeTrack"**, application id **`com.lifetrack.health`** (matches
+  the Play Store URL on the landing page). The Kotlin/Java code keeps its original `namespace`
+  `com.lifetrack.app.spike` (internal; changing it would mean moving every source file), so the launcher
+  activity is `com.lifetrack.app.spike.MainActivity` and adb needs the full class name
+  (`com.lifetrack.health/com.lifetrack.app.spike.MainActivity` — see `APP_ID`/`MAIN_ACTIVITY` in
+  `frontend/scripts/smoke-capacitor-health.cjs`). Because the id changed, a phone with the old "LifeTrack
+  Spike" build, or with the separate `android-companion` app (which also uses `com.lifetrack.health`), must
+  uninstall it first. **Native Google sign-in needs an Android OAuth client for the new package name + the
+  signing SHA-1 in Google Cloud Console** (configured there, never in code); until it exists, Google sign-in on
+  Android fails while email/password still works.
+- **Building:** `npm run apk:android-production` (in `frontend/`) builds `dist/android-production`, syncs
+  Capacitor and assembles `android/app/build/outputs/apk/debug/app-debug.apk` (debug-signed; ~2 minutes).
+  `build.cjs ... :app:testDebugUnitTest` runs the Kotlin unit tests. The production build talks to
+  `https://finance-tracker-etxo.onrender.com/api/v1`, so backend changes only reach Android after that host is
+  redeployed.
+
+---
+
 ## 7. Frontend Features (`frontend/src/app/features/`)
 
 
 Each folder is a lazy-loaded Angular route with its own list/detail/form components, a
 feature-scoped `*.service.ts` (thin HTTP wrapper around `ApiBaseService`), and `*.model.ts` types:
 
-`admin`, `ai-insights`, `analytics`, `auth`, `banks`, `calculators` (see §6j — 19 data-driven
+`admin`, `ai-insights`, `analytics`, `auth`, `banks`, `business` (see §6m — Simple/Advanced mode, setup guide, plain-English summary, sample shop, page tour), `calculators` (see §6j — 19 data-driven
 "what-if" calculators), `credit-cards`, `dashboard` (supports **Customize** mode — show/hide and
 drag-to-reorder the 8 top-level dashboard sections, persisted per-user via
 `Setting.dashboardLayout`), `expenses`, `family-members` (see §6f — member list + usage-count-aware
@@ -484,12 +704,12 @@ body-metrics/vitals/workouts/medications/appointments/health-goals/health-report
 `investment-comparison`, `investments` (includes the broker import dialog with a generic-CSV
 column-mapping step + import history dialog + the price-refresh button + per-investment
 currency/exchange-rate fields for foreign-currency holdings), `mutual-funds` (see §6g — per-scheme
-XIRR/rating/term-split table), `notifications`, `reports`, `settings` (includes a "Download Backup"
+XIRR/rating/term-split table), `news` (see §6l — Market News headlines), `notifications`, `reports`, `settings` (includes a "Download Backup"
 button — exports the full account as JSON), `support-tickets` (see §6i — raise/view tickets +
 admin respond queue), `transactions`, `upcoming-bills`.
 
 Shared building blocks (`frontend/src/app/shared/`): `DataTableComponent` (sortable/paginated
-table), `ConfirmDialogService`, `PageHeaderComponent`, toast notifications (`ToastService`), and
+table), `ConfirmDialogService`, `PageHeaderComponent`, `HelpTipComponent` (a "?" that explains a term on hover/focus/tap), toast notifications (`ToastService`), and
 currency/file-download utilities (`currency.util.ts` exposes `formatCurrency`/`formatCurrencyAs`
 and the app-wide `currencyCode` signal driven by Settings > Currency).
 
@@ -503,10 +723,11 @@ Insights, quick links), `tax-calculator` (FY selector + 7-tab input form: Person
 Property/Other Income/Business/Capital Gains/Deductions), `tax-result` (reusable result display),
 `tax-save-dialog`, `tax-history`, `tax-admin` (admin-only rules management), `tax-documents` /
 `tax-imports` (document upload + extracted-field review + reconciliation), `capital-gains`,
-`advance-tax`, `tax-planner` (Tax Saving Planner), `tax-reports`, and `tax-filing-workspace` (the
-guided one-click filing wizard). Nav: "Income Tax" (dashboard), "Tax Calculator", "Capital Gains",
-"Advance Tax", "Tax Saving Planner", "Tax Filing Workspace", "Tax Reports", "Tax History", "Tax
-Documents", "Document Imports", and "Tax Admin" (admin-only) sidebar links.
+`advance-tax`, `tax-planner` (Tax Saving Planner), `tax-reports`, `itr-filing` (guided ITR-1/2/3/4
+filing wizard), and `tax-filing-workspace` (the guided one-click filing wizard). Nav: "Income Tax"
+(dashboard), "Tax Calculator", "Tax Filing Workspace", "File Your ITR (1/2/3/4)", "Capital Gains",
+"Advance Tax", "Tax Saving Planner", "Tax Reports", "Tax History", "Tax Documents", "Document
+Imports", and "Tax Admin" (admin-only) sidebar links.
 
 ---
 
@@ -630,6 +851,9 @@ Roughly in priority order (from an earlier product review):
    Remaining P3 items: a dedicated Angel One/ICICI Direct importer (deferred — no real sample export
    to build/verify a parser against, unlike Groww/Zerodha/Upstox; use the generic CSV column-mapping
    importer for now), and a live FX-rate lookup for true multi-currency conversion.
+8. **Account deletion with Business Finance data** (`DELETE /auth/account`) still fails with a 500 for users
+   who have business rows, because several business foreign keys are `onDelete: Restrict`. The ordered
+   `DELETE_STEPS` list in `business-sample.service.ts` (§6m) could be reused to clear them first.
 
 ## 10. Deployment (Free Hosting)
 

@@ -1,10 +1,11 @@
 import { z } from "zod";
+import { MAX_MONEY, MONEY_TOO_LARGE } from "../../utils/zod-helpers";
 
 export const importForm16Schema = z.object({
   financialYearCode: z.string().min(1),
 });
 
-const optionalNum = () => z.coerce.number().min(0).optional();
+const optionalNum = () => z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).optional();
 
 export const updateForm16Schema = z.object({
   assessmentYear: z.string().optional(),

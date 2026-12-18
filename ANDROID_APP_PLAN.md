@@ -201,6 +201,8 @@ replace physical-phone or unattended-background-sync evidence.
 
 - Added a separate debug-only Health Connect writer to the companion project. Its `WRITE_STEPS`
     permission and activity exist only in the debug manifest; the release manifest remains read-only.
+- Build the writer with `node android-companion/build.cjs :app:assembleDebug -PhealthTestWriter=true`.
+    The smoke script uses its separate `com.lifetrack.health.writer` identity so both APKs can be installed together.
 - With the temporary writer permission enabled, the Pixel 6a emulator accepted a synthetic 1,234-step
     record. The existing Capacitor app, granted read access to Steps only, imported it through
     foreground Changes API sync; the authenticated backend daily summary reported 1,234.

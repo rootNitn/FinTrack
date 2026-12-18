@@ -64,10 +64,10 @@
           [emptyMessage]="'Import a ' + typeLabels[type] + ' to get started.'"
         >
           <ng-template #rowActions let-row>
-            <button mat-icon-button (click)="editRecord(type, row, $event)" matTooltip="Review / Edit">
+            <button mat-icon-button (click)="editRecord(type, row, $event)" aria-label="Review or edit record" matTooltip="Review / Edit">
               <mat-icon>edit</mat-icon>
             </button>
-            <button mat-icon-button (click)="deleteRecord(type, row, $event)" matTooltip="Delete">
+            <button mat-icon-button (click)="deleteRecord(type, row, $event)" aria-label="Delete record" matTooltip="Delete">
               <mat-icon class="text-loss">delete</mat-icon>
             </button>
           </ng-template>

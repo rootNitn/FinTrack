@@ -13,7 +13,7 @@
   <input #fileInput type="file" hidden accept=".xlsx,.xls" (change)="onFileSelected($event)" />
   <button mat-icon-button class="toolbar-icon" (click)="triggerImport()" matTooltip="Import from Excel (template)" aria-label="Import from Excel template" [disabled]="importing()">
     @if (importing()) {
-      <mat-icon class="animate-spin">progress_activity</mat-icon>
+      <mat-icon class="animate-spin">autorenew</mat-icon>
     } @else {
       <mat-icon>upload</mat-icon>
     }
@@ -23,7 +23,7 @@
   </button>
   <button mat-icon-button class="toolbar-icon" (click)="refreshPrices()" matTooltip="Refresh live prices (Stocks/Mutual Funds)" aria-label="Refresh live prices" [disabled]="refreshingPrices()">
     @if (refreshingPrices()) {
-      <mat-icon class="animate-spin">progress_activity</mat-icon>
+      <mat-icon class="animate-spin">autorenew</mat-icon>
     } @else {
       <mat-icon>sync</mat-icon>
     }
@@ -57,7 +57,7 @@
     <span class="text-sm font-medium">{{ selectedInvestments().length }} selected</span>
     <button mat-flat-button color="warn" (click)="bulkDeleteSelected()" [disabled]="bulkDeleting()">
       @if (bulkDeleting()) {
-        <mat-icon class="animate-spin">progress_activity</mat-icon>
+        <mat-icon class="animate-spin">autorenew</mat-icon>
       } @else {
         <mat-icon>delete</mat-icon>
       }
@@ -110,6 +110,7 @@
     [rows]="investments()"
     [loading]="loading()"
     [serverSide]="true"
+    [pageIndex]="pageIndex()"
     [totalCount]="totalCount()"
     [pageSize]="pageSize()"
     [selectable]="true"
@@ -125,10 +126,10 @@
       @if (row.isRecurring) {
         <mat-icon class="!text-base text-black/40 dark:text-white/40" matTooltip="Recurring investment">event_repeat</mat-icon>
       }
-      <button mat-icon-button (click)="openEditDialog(row)" matTooltip="Edit">
+      <button mat-icon-button (click)="openEditDialog(row)" aria-label="Edit investment" matTooltip="Edit">
         <mat-icon>edit</mat-icon>
       </button>
-      <button mat-icon-button (click)="deleteInvestment(row)" matTooltip="Delete">
+      <button mat-icon-button (click)="deleteInvestment(row)" aria-label="Delete investment" matTooltip="Delete">
         <mat-icon class="text-loss">delete</mat-icon>
       </button>
     </ng-template>

@@ -116,9 +116,9 @@ export class InvestmentComparisonComponent implements OnInit {
         this.result.set(result);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: () => {
+        // The global error interceptor already shows the failure toast.
         this.loading.set(false);
-        this.toast.error(err?.error?.error?.message ?? 'Failed to compare investments.');
       },
     });
   }

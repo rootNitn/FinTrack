@@ -2,7 +2,7 @@
   <div class="flex items-center gap-3">
     <div class="flex items-center gap-2 text-sm">
       <span>Unread only</span>
-      <mat-slide-toggle [checked]="unreadOnly()" (change)="toggleUnreadOnly()" />
+      <mat-slide-toggle aria-label="Unread only" [checked]="unreadOnly()" (change)="toggleUnreadOnly()" />
     </div>
     <button mat-stroked-button (click)="markAllRead()" [disabled]="unreadCount() === 0">
       <mat-icon>done_all</mat-icon>
@@ -10,6 +10,8 @@
     </button>
   </div>
 </app-page-header>
+
+<app-background-status group="reminders" />
 
 @if (loading()) {
   <div class="flex flex-col gap-2">
@@ -38,9 +40,16 @@
           <p class="text-sm text-black/60 dark:text-white/60">{{ n.message }}</p>
           <p class="mt-1 text-xs text-black/40 dark:text-white/40">{{ timeAgo(n.createdAt) }}</p>
         </div>
-        <button mat-icon-button matTooltip="Delete" (click)="remove(n); $event.stopPropagation()">
-          <mat-icon class="text-loss">delete</mat-icon>
-        </button>
+        <div class="flex shrink-0 flex-wrap gap-1">
+          @if (!n.isRead) {
+            <button mat-icon-button matTooltip="Mark as read" (click)="markRead(n); $event.stopPropagation()" aria-label="Mark notification as read">
+              <mat-icon>done</mat-icon>
+            </button>
+          }
+          <button mat-icon-button matTooltip="Delete" (click)="remove(n); $event.stopPropagation()" aria-label="Delete notification">
+            <mat-icon class="text-loss">delete</mat-icon>
+          </button>
+        </div>
       </div>
     }
   </div>

@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
+import { ANDROID_SHELL_PAGES } from '../../android-pages';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
@@ -33,6 +34,8 @@ export class NavbarComponent {
 
   readonly currentUser = this.authService.currentUser;
   readonly planTier = this.authService.planTier;
+  /** The Android app has no billing page (and Google Play requires its own billing for purchases), so plan upgrade UI is web-only. */
+  readonly isNative = Capacitor.isNativePlatform();
   readonly unreadNotifications = 0;
   readonly searchOpen = signal(false);
   readonly searchQuery = signal('');
@@ -48,6 +51,7 @@ export class NavbarComponent {
     { label: 'Investments', group: 'Wealth', route: '/investments', icon: 'trending_up' },
     { label: 'Mutual Funds', group: 'Wealth', route: '/mutual-funds', icon: 'donut_small' },
     { label: 'Fixed Deposits', group: 'Wealth', route: '/fd/portfolio', icon: 'savings' },
+    { label: 'Market News', group: 'Wealth', route: '/news', icon: 'newspaper' },
     { label: 'Goals', group: 'Planning', route: '/goals', icon: 'flag' },
     { label: 'Habit Planner', group: 'Planning', route: '/habits', icon: 'checklist' },
     { label: 'Upcoming Bills', group: 'Planning', route: '/upcoming-bills', icon: 'event' },
@@ -60,10 +64,7 @@ export class NavbarComponent {
     { label: 'Notifications', group: 'Workspace', route: '/notifications', icon: 'notifications' },
     { label: 'Settings', group: 'Workspace', route: '/settings', icon: 'settings' },
     { label: 'Profile', group: 'More', route: '/profile', icon: 'person' },
-  ].filter((item) => !Capacitor.isNativePlatform() || [
-    '/dashboard', '/transactions', '/expenses', '/income', '/money-tracker', '/banks', '/credit-cards',
-    '/investments', '/goals', '/habits', '/health', '/notifications', '/profile', '/settings',
-  ].includes(item.route));
+  ].filter((item) => !Capacitor.isNativePlatform() || ANDROID_SHELL_PAGES.includes(item.route.slice(1)));
 
   toggleTheme(): void {
     this.theme.toggle();

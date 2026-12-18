@@ -125,6 +125,9 @@ export class BillingUpgradeComponent implements OnInit {
             this.toast.success('Plan upgraded! Enjoy your new features.');
             this.router.navigateByUrl(this.returnTo);
           },
+          error: () => {
+            this.processingPlanId.set(null);
+          },
         });
       },
       error: (err) => {
@@ -146,8 +149,18 @@ export class BillingUpgradeComponent implements OnInit {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = RAZORPAY_CHECKOUT_SRC;
-      script.onload = () => resolve();
-      script.onerror = () => reject();
+      script.onload = () => {
+        if (window.Razorpay) {
+          resolve();
+        } else {
+          script.remove();
+          reject(new Error('Payment widget unavailable'));
+        }
+      };
+      script.onerror = () => {
+        script.remove();
+        reject(new Error('Payment widget could not load'));
+      };
       document.body.appendChild(script);
     });
   }

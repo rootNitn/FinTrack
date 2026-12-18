@@ -11,7 +11,8 @@ android {
     }
     kotlinOptions { jvmTarget = '21' }
     defaultConfig {
-        applicationId "com.lifetrack.app.spike"
+        // The store identity. The code `namespace` above is deliberately left as it was: it is internal and renaming it would mean moving every Kotlin source and BuildConfig reference.
+        applicationId "com.lifetrack.health"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

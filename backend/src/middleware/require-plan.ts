@@ -11,24 +11,31 @@ import { planSatisfies } from "../modules/billing/billing.constants";
  * Also auto-downgrades an expired paid plan back to FREE. */
 export function requirePlan(minPlan: PlanTier) {
   return async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
-    if (!req.user) return next(AppError.unauthorized());
-    if (req.user.role === "ADMIN") return next(); // admins always have full access
+    // Express 4 does not catch rejected promises from async middleware, so every failure must be
+    // forwarded to `next` — an unhandled rejection would terminate the Node process.
+    try {
+      if (!req.user) return next(AppError.unauthorized());
+      if (req.user.role === "ADMIN") return next(); // admins always have full access
 
-    const user = await prisma.user.findUniqueOrThrow({
-      where: { id: req.user.sub },
-      select: { planTier: true, planExpiresAt: true },
-    });
+      const user = await prisma.user.findUnique({
+        where: { id: req.user.sub },
+        select: { planTier: true, planExpiresAt: true },
+      });
+      if (!user) return next(AppError.unauthorized("Account no longer exists"));
 
-    let effectivePlan = user.planTier;
-    if (effectivePlan !== "FREE" && user.planExpiresAt && user.planExpiresAt < new Date()) {
-      await prisma.user.update({ where: { id: req.user.sub }, data: { planTier: "FREE", planExpiresAt: null } });
-      effectivePlan = "FREE";
+      let effectivePlan = user.planTier;
+      if (effectivePlan !== "FREE" && user.planExpiresAt && user.planExpiresAt < new Date()) {
+        await prisma.user.update({ where: { id: req.user.sub }, data: { planTier: "FREE", planExpiresAt: null } });
+        effectivePlan = "FREE";
+      }
+
+      if (!planSatisfies(effectivePlan, minPlan)) {
+        return next(AppError.forbidden(`This feature requires the ${minPlan} plan or higher`));
+      }
+
+      return next();
+    } catch (err) {
+      return next(err);
     }
-
-    if (!planSatisfies(effectivePlan, minPlan)) {
-      return next(AppError.forbidden(`This feature requires the ${minPlan} plan or higher`));
-    }
-
-    return next();
   };
 }

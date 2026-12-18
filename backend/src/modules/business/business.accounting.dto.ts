@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BusinessAccountType, BusinessType, JournalEntryStatus } from "@prisma/client";
+import { MAX_MONEY, MONEY_TOO_LARGE } from "../../utils/zod-helpers";
 
 export const businessTypeEnum = z.nativeEnum(BusinessType);
 export const businessAccountTypeEnum = z.nativeEnum(BusinessAccountType);
@@ -21,8 +22,8 @@ export const createBusinessAccountSchema = z.object({
 
 const journalLineSchema = z.object({
   accountId: z.string().uuid(),
-  debit: z.coerce.number().min(0).default(0),
-  credit: z.coerce.number().min(0).default(0),
+  debit: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).default(0),
+  credit: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).default(0),
   description: z.string().trim().max(240).optional().nullable(),
 }).refine((line) => (line.debit > 0) !== (line.credit > 0), {
   message: "Each journal line must have either a debit or a credit",

@@ -44,13 +44,14 @@
     [loading]="loading()"
     [searchable]="false"
     emptyTitle="No financial years configured"
+    [rowClickable]="true"
     (rowClick)="selectYear($event)"
   >
     <ng-template #rowActions let-row>
-      <button mat-icon-button (click)="editYear(row); $event.stopPropagation()" matTooltip="Edit">
+      <button mat-icon-button (click)="editYear(row); $event.stopPropagation()" aria-label="Edit financial year" matTooltip="Edit">
         <mat-icon>edit</mat-icon>
       </button>
-      <button mat-icon-button (click)="deleteYear(row, $event)" matTooltip="Delete">
+      <button mat-icon-button (click)="deleteYear(row, $event)" aria-label="Delete financial year" matTooltip="Delete">
         <mat-icon class="text-loss">delete</mat-icon>
       </button>
     </ng-template>
@@ -61,7 +62,7 @@
   <div class="glass-card p-4">
     <div class="flex items-center justify-between mb-3">
       <h2 class="text-lg font-semibold">Rules for {{ year.label }}</h2>
-      <button mat-icon-button (click)="closeYearDetail()" matTooltip="Close">
+      <button mat-icon-button (click)="closeYearDetail()" aria-label="Close" matTooltip="Close">
         <mat-icon>close</mat-icon>
       </button>
     </div>
@@ -109,8 +110,8 @@
         </form>
         <app-data-table [columns]="slabColumns" [rows]="year.slabs" [searchable]="false" emptyTitle="No slabs">
           <ng-template #rowActions let-row>
-            <button mat-icon-button (click)="editSlab(row)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
-            <button mat-icon-button (click)="deleteSlab(row, $event)" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
+            <button mat-icon-button (click)="editSlab(row)" aria-label="Edit slab" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+            <button mat-icon-button (click)="deleteSlab(row, $event)" aria-label="Delete slab" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
           </ng-template>
         </app-data-table>
       </mat-tab>
@@ -144,8 +145,8 @@
         </form>
         <app-data-table [columns]="rebateColumns" [rows]="year.rebateRules" [searchable]="false" emptyTitle="No rebate rules">
           <ng-template #rowActions let-row>
-            <button mat-icon-button (click)="editRebate(row)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
-            <button mat-icon-button (click)="deleteRebate(row, $event)" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
+            <button mat-icon-button (click)="editRebate(row)" aria-label="Edit rebate rule" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+            <button mat-icon-button (click)="deleteRebate(row, $event)" aria-label="Delete rebate rule" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
           </ng-template>
         </app-data-table>
       </mat-tab>
@@ -189,8 +190,8 @@
         </form>
         <app-data-table [columns]="surchargeColumns" [rows]="year.surchargeRules" [searchable]="false" emptyTitle="No surcharge rules">
           <ng-template #rowActions let-row>
-            <button mat-icon-button (click)="editSurcharge(row)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
-            <button mat-icon-button (click)="deleteSurcharge(row, $event)" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
+            <button mat-icon-button (click)="editSurcharge(row)" aria-label="Edit surcharge rule" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+            <button mat-icon-button (click)="deleteSurcharge(row, $event)" aria-label="Delete surcharge rule" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
           </ng-template>
         </app-data-table>
       </mat-tab>
@@ -214,8 +215,8 @@
         </form>
         <app-data-table [columns]="cessColumns" [rows]="year.cessRules" [searchable]="false" emptyTitle="No cess rules">
           <ng-template #rowActions let-row>
-            <button mat-icon-button (click)="editCess(row)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
-            <button mat-icon-button (click)="deleteCess(row, $event)" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
+            <button mat-icon-button (click)="editCess(row)" aria-label="Edit cess rule" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+            <button mat-icon-button (click)="deleteCess(row, $event)" aria-label="Delete cess rule" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
           </ng-template>
         </app-data-table>
       </mat-tab>
@@ -259,8 +260,8 @@
         </form>
         <app-data-table [columns]="deductionColumns" [rows]="year.deductionRules" [searchable]="false" emptyTitle="No deduction rules">
           <ng-template #rowActions let-row>
-            <button mat-icon-button (click)="editDeduction(row)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
-            <button mat-icon-button (click)="deleteDeduction(row, $event)" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
+            <button mat-icon-button (click)="editDeduction(row)" aria-label="Edit deduction rule" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+            <button mat-icon-button (click)="deleteDeduction(row, $event)" aria-label="Delete deduction rule" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
           </ng-template>
         </app-data-table>
       </mat-tab>
@@ -310,8 +311,8 @@
   </form>
   <app-data-table [columns]="capitalGainRuleColumns" [rows]="capitalGainRules()" [searchable]="false" emptyTitle="No capital gain rules configured">
     <ng-template #rowActions let-row>
-      <button mat-icon-button (click)="editCapitalGainRule(row); $event.stopPropagation()" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
-      <button mat-icon-button (click)="deleteCapitalGainRule(row, $event)" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
+      <button mat-icon-button (click)="editCapitalGainRule(row); $event.stopPropagation()" aria-label="Edit capital gain rule" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+      <button mat-icon-button (click)="deleteCapitalGainRule(row, $event)" aria-label="Delete capital gain rule" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
     </ng-template>
   </app-data-table>
 </div>
@@ -336,8 +337,8 @@
   </form>
   <app-data-table [columns]="ciiColumns" [rows]="costInflationIndices()" [searchable]="false" emptyTitle="No Cost Inflation Index entries">
     <ng-template #rowActions let-row>
-      <button mat-icon-button (click)="editCii(row); $event.stopPropagation()" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
-      <button mat-icon-button (click)="deleteCii(row, $event)" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
+      <button mat-icon-button (click)="editCii(row); $event.stopPropagation()" aria-label="Edit cost inflation index" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+      <button mat-icon-button (click)="deleteCii(row, $event)" aria-label="Delete cost inflation index" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
     </ng-template>
   </app-data-table>
 </div>
@@ -386,8 +387,8 @@
   </form>
   <app-data-table [columns]="validationRuleColumns" [rows]="validationRules()" [searchable]="false" emptyTitle="No validation rules configured">
     <ng-template #rowActions let-row>
-      <button mat-icon-button (click)="editValidationRule(row); $event.stopPropagation()" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
-      <button mat-icon-button (click)="deleteValidationRule(row, $event)" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
+      <button mat-icon-button (click)="editValidationRule(row); $event.stopPropagation()" aria-label="Edit validation rule" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+      <button mat-icon-button (click)="deleteValidationRule(row, $event)" aria-label="Delete validation rule" matTooltip="Delete"><mat-icon class="text-loss">delete</mat-icon></button>
     </ng-template>
   </app-data-table>
 </div>

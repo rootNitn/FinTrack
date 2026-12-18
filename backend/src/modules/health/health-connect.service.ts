@@ -135,13 +135,13 @@ export const healthConnectService = {
 
   async disconnect(userId: string, id: string) {
     await owned(userId, id);
-    return prisma.healthConnection.update({ where: { id, userId }, data: { disconnectedAt: new Date(), generation: { increment: 1 }, status: "DISCONNECTED", manualRequestedAt: null } });
+    return prisma.healthConnection.update({ where: { id, userId }, data: { disconnectedAt: new Date(), generation: { increment: 1 }, status: "DISCONNECTED", errorCode: null, manualRequestedAt: null } });
   },
 
   async removeImported(userId: string, id: string) {
     await owned(userId, id);
     await prisma.$transaction(async tx => {
-      await tx.healthConnection.update({ where: { id, userId }, data: { generation: { increment: 1 }, disconnectedAt: new Date(), status: "DISCONNECTED", lastSuccessfulSyncAt: null, recordsSynced: 0, manualRequestedAt: null } });
+      await tx.healthConnection.update({ where: { id, userId }, data: { generation: { increment: 1 }, disconnectedAt: new Date(), status: "DISCONNECTED", errorCode: null, lastSuccessfulSyncAt: null, recordsSynced: 0, manualRequestedAt: null } });
       await tx.healthImportedRecord.deleteMany({ where: { connectionId: id } });
       await tx.healthDailySummary.deleteMany({ where: { connectionId: id } });
       await tx.healthSyncRun.deleteMany({ where: { connectionId: id } });

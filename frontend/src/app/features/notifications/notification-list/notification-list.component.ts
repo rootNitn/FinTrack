@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { BackgroundStatusComponent } from '../../../shared/components/background-status/background-status.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { SkeletonLoaderComponent } from '../../../shared/components/skeleton-loader/skeleton-loader.component';
 import { ConfirmDialogService } from '../../../shared/components/confirm-dialog/confirm-dialog.service';
@@ -42,6 +43,7 @@ const TYPE_ICONS: Record<NotificationType, string> = {
     MatTooltipModule,
     MatSlideToggleModule,
     PageHeaderComponent,
+    BackgroundStatusComponent,
     EmptyStateComponent,
     SkeletonLoaderComponent,
   ],

@@ -26,16 +26,16 @@
     (emptyAction)="openCreateDialog()"
   >
     <ng-template #rowActions let-row>
-      <button mat-icon-button (click)="openContributeDialog(row)" matTooltip="Add contribution">
+      <button mat-icon-button (click)="openContributeDialog(row)" aria-label="Add contribution" matTooltip="Add contribution">
         <mat-icon class="text-profit">savings</mat-icon>
       </button>
-      <button mat-icon-button (click)="openHistoryDialog(row)" matTooltip="Contribution history">
+      <button mat-icon-button (click)="openHistoryDialog(row)" aria-label="Contribution history" matTooltip="Contribution history">
         <mat-icon>history</mat-icon>
       </button>
-      <button mat-icon-button (click)="openEditDialog(row)" matTooltip="Edit">
+      <button mat-icon-button (click)="openEditDialog(row)" aria-label="Edit goal" matTooltip="Edit">
         <mat-icon>edit</mat-icon>
       </button>
-      <button mat-icon-button (click)="deleteGoal(row)" matTooltip="Delete">
+      <button mat-icon-button (click)="deleteGoal(row)" aria-label="Delete goal" matTooltip="Delete">
         <mat-icon class="text-loss">delete</mat-icon>
       </button>
     </ng-template>

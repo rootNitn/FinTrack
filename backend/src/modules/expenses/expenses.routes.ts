@@ -5,9 +5,10 @@ import fs from "fs";
 import { expensesController } from "./expenses.controller";
 import { requireAuth } from "../../middleware/auth";
 import { validate } from "../../middleware/validate";
-import { createExpenseSchema, updateExpenseSchema, updateExpenseSplitSchema } from "./expenses.dto";
+import { createExpenseSchema, expenseListQuerySchema, spendingTrendsQuerySchema, updateExpenseSchema, updateExpenseSplitSchema } from "./expenses.dto";
+import { RECEIPTS_DIR } from "./receipt-path.util";
 
-const receiptsDir = path.join(__dirname, "../../../uploads/receipts");
+const receiptsDir = RECEIPTS_DIR;
 fs.mkdirSync(receiptsDir, { recursive: true });
 
 const receiptUpload = multer({
@@ -25,12 +26,12 @@ const receiptUpload = multer({
 export const expenseRoutes = Router();
 
 expenseRoutes.use(requireAuth);
-expenseRoutes.get("/trends/spending", expensesController.spendingTrends);
+expenseRoutes.get("/trends/spending", validate({ query: spendingTrendsQuerySchema }), expensesController.spendingTrends);
 expenseRoutes.get("/splits/summary", expensesController.splitsSummary);
-expenseRoutes.get("/export/excel", expensesController.exportExcel);
+expenseRoutes.get("/export/excel", validate({ query: expenseListQuerySchema }), expensesController.exportExcel);
 expenseRoutes.post("/:id/receipt", receiptUpload.single("file"), expensesController.uploadReceipt);
 expenseRoutes.post("/scan-receipt", receiptUpload.single("file"), expensesController.scanReceipt);
-expenseRoutes.get("/", expensesController.list);
+expenseRoutes.get("/", validate({ query: expenseListQuerySchema }), expensesController.list);
 expenseRoutes.post("/", validate({ body: createExpenseSchema }), expensesController.create);
 expenseRoutes.get("/:id", expensesController.getById);
 expenseRoutes.patch("/:id", validate({ body: updateExpenseSchema }), expensesController.update);

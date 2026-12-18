@@ -17,7 +17,7 @@
       matTooltip="Get AI-powered health & wellness recommendations"
       class="text-amber-600 dark:text-amber-400"
     >
-      <mat-icon>sparkles</mat-icon>
+      <mat-icon>auto_awesome</mat-icon>
       AI Improve
     </button>
   }
@@ -98,13 +98,13 @@
                     </span>
                   </td>
                   <td class="px-4 py-3 text-right">
-                    <button mat-icon-button (click)="compareTest(result.testName)" matTooltip="Compare over time">
+                    <button mat-icon-button (click)="compareTest(result.testName)" aria-label="Compare test over time" matTooltip="Compare over time">
                       <mat-icon>compare_arrows</mat-icon>
                     </button>
-                    <button mat-icon-button (click)="openEditResultDialog(result)" matTooltip="Edit">
+                    <button mat-icon-button (click)="openEditResultDialog(result)" aria-label="Edit result" matTooltip="Edit">
                       <mat-icon>edit</mat-icon>
                     </button>
-                    <button mat-icon-button (click)="removeResult(result)" matTooltip="Delete">
+                    <button mat-icon-button (click)="removeResult(result)" aria-label="Delete result" matTooltip="Delete">
                       <mat-icon class="text-loss">delete</mat-icon>
                     </button>
                   </td>

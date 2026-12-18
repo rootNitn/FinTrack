@@ -53,7 +53,7 @@ export class FdRenewalDialogComponent {
         },
         error: (err) => {
           this.submitting.set(false);
-          this.errorMessage.set(err?.error?.error?.message ?? 'Failed to renew this FD.');
+          this.errorMessage.set(err?.error?.message ?? 'Failed to renew this FD.');
         },
       });
   }

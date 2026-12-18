@@ -11,7 +11,7 @@ import { createQuotationSchema, createSalesOrderSchema, createSalesReturnSchema 
 import { createMemberSchema, retailProductQuerySchema } from "./retail.dto";
 import { createServiceClientSchema, createServiceContractSchema, createServiceExpenseSchema, createServiceProjectSchema, createTimesheetSchema } from "./services.dto";
 import { createMilestoneSchema, createProjectExpenseInputSchema, createServiceInvoiceSchema, createTimesheetInputSchema } from "./services-completion.dto";
-import { businessReportQuerySchema } from "./business-reports.dto";
+import { businessReportExportParamsSchema, businessReportExportQuerySchema, businessReportQuerySchema } from "./business-reports.dto";
 import { createPeriodSchema, periodActionSchema } from "./business-controls.dto";
 
 export const businessRoutes = Router();
@@ -20,6 +20,8 @@ businessRoutes.use(requireAuth);
 businessRoutes.get("/profiles", businessController.listBusinesses);
 businessRoutes.post("/profiles", validate({ body: createBusinessProfileSchema }), businessController.createBusiness);
 businessRoutes.post("/migrate-legacy", businessController.migrateLegacy);
+businessRoutes.post("/sample", businessController.createSample);
+businessRoutes.delete("/sample/:businessId", businessController.removeSample);
 businessRoutes.get("/profiles/:businessId/accounts", businessController.listAccounts);
 businessRoutes.post("/profiles/:businessId/accounts", validate({ body: createBusinessAccountSchema }), businessController.createAccount);
 businessRoutes.get("/profiles/:businessId/summary", businessController.summary);
@@ -87,7 +89,7 @@ businessRoutes.get("/profiles/:businessId/accounting-periods", businessControlle
 businessRoutes.post("/profiles/:businessId/accounting-periods", validate({ body: createPeriodSchema }), businessController.createBusinessPeriod);
 businessRoutes.post("/profiles/:businessId/accounting-periods/close", validate({ body: periodActionSchema }), businessController.closeBusinessPeriod);
 businessRoutes.post("/profiles/:businessId/accounting-periods/reopen", validate({ body: periodActionSchema }), businessController.reopenBusinessPeriod);
-businessRoutes.get("/profiles/:businessId/reports/:reportType/export", businessController.exportBusinessReport);
+businessRoutes.get("/profiles/:businessId/reports/:reportType/export", validate({ params: businessReportExportParamsSchema, query: businessReportExportQuerySchema }), businessController.exportBusinessReport);
 businessRoutes.get("/service-projects/:projectId/profitability", businessController.serviceProfitability);
 businessRoutes.get("/service-projects/:projectId/milestones", businessController.serviceMilestones);
 businessRoutes.post("/service-milestones", validate({ body: createMilestoneSchema }), businessController.createServiceMilestone);

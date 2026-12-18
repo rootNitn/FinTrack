@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BusinessProductType, BusinessStockMovementType } from "@prisma/client";
+import { MAX_MONEY, MAX_QUANTITY, MONEY_TOO_LARGE, QUANTITY_TOO_LARGE } from "../../utils/zod-helpers";
 
 export const productTypeEnum = z.nativeEnum(BusinessProductType);
 export const stockMovementTypeEnum = z.nativeEnum(BusinessStockMovementType);
@@ -13,9 +14,9 @@ export const createProductSchema = z.object({
   name: z.string().trim().min(1).max(160),
   type: productTypeEnum,
   unit: z.string().trim().min(1).max(20).default("PCS"),
-  reorderLevel: z.coerce.number().min(0).default(0),
-  standardCost: z.coerce.number().min(0).default(0),
-  sellingPrice: z.coerce.number().min(0).default(0),
+  reorderLevel: z.coerce.number().min(0).max(MAX_QUANTITY, QUANTITY_TOO_LARGE).default(0),
+  standardCost: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).default(0),
+  sellingPrice: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).default(0),
 });
 
 export const updateProductSchema = createProductSchema.omit({ businessId: true }).partial().extend({
@@ -33,7 +34,7 @@ export const createSupplierSchema = z.object({
   phone: z.string().trim().max(40).optional().nullable(),
   email: z.string().email().optional().nullable(),
   taxNumber: z.string().trim().max(40).optional().nullable(),
-  openingDue: z.coerce.number().min(0).default(0),
+  openingDue: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).default(0),
 });
 
 export const createWarehouseSchema = z.object({
@@ -48,8 +49,8 @@ export const createStockMovementSchema = z.object({
   warehouseId: z.string().uuid(),
   supplierId: z.string().uuid().optional().nullable(),
   type: stockMovementTypeEnum,
-  quantity: z.coerce.number().positive(),
-  unitCost: z.coerce.number().min(0).default(0),
+  quantity: z.coerce.number().positive().max(MAX_QUANTITY, QUANTITY_TOO_LARGE),
+  unitCost: z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).default(0),
   batchNumber: z.string().trim().max(80).optional().nullable(),
   expiryDate: z.coerce.date().optional().nullable(),
   reference: z.string().trim().max(80).optional().nullable(),
@@ -58,7 +59,7 @@ export const createStockMovementSchema = z.object({
 
 const bomLineSchema = z.object({
   productId: z.string().uuid(),
-  quantity: z.coerce.number().positive(),
+  quantity: z.coerce.number().positive().max(MAX_QUANTITY, QUANTITY_TOO_LARGE),
   unit: z.string().trim().min(1).max(20).default("PCS"),
 });
 

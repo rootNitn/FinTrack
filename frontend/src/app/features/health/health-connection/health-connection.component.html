@@ -9,6 +9,10 @@
         <p>Health Connect: {{ status.health.available ? 'Available' : 'Unavailable' }}</p>
         <p>Background access: {{ !status.health.backgroundReadAvailable ? 'Unsupported' : status.health.backgroundReadGranted ? 'Granted' : 'Not granted' }}</p>
         <p>Connection: {{ status.sync.state }}</p>
+        <p class="break-words">Server: {{ serverUrl.host }}</p>
+        @if (nativeGuide(); as guide) {
+          <p role="status" class="my-2 rounded-md bg-black/5 px-3 py-2 font-medium dark:bg-white/10" data-testid="health-next-step">{{ guide }}</p>
+        }
         @if (status.sync.state === 'CONNECTED') {
           <p role="status">{{ status.sync.syncSupported ? 'Sync enabled' : 'Sync unavailable' }}{{ status.sync.reasonCode ? ' · ' + status.sync.reasonCode.replaceAll('_', ' ') : '' }}</p>
           <p>Last successful sync: {{ status.sync.lastSuccessfulSyncAt ? (status.sync.lastSuccessfulSyncAt | date:'medium') : 'Never' }}</p>
@@ -33,7 +37,9 @@
             <button mat-stroked-button (click)="disconnectNativeHealth()" [disabled]="nativeBusy()"><mat-icon>link_off</mat-icon>Disconnect</button>
           }
           <button mat-stroked-button (click)="openNativePermissions()" [disabled]="nativeBusy() || !status.health.available"><mat-icon>settings</mat-icon>Manage in Android</button>
+          <button mat-stroked-button (click)="testServerConnection()" [disabled]="serverChecking()"><mat-icon>{{ serverChecking() ? 'hourglass_top' : 'wifi_find' }}</mat-icon>Test server connection</button>
         </div>
+        @if (serverCheck(); as check) { <p role="status" [class.text-loss]="!check.ok">{{ check.text }}</p> }
       }
       @if (nativeError()) { <p role="alert" class="text-loss">{{ nativeError() }}</p> }
     </div>
@@ -53,10 +59,23 @@
   @if (loading()) {
     <p class="py-3 text-sm text-black/60 dark:text-white/60">Loading connection...</p>
   } @else if (!connection()) {
-    <p class="py-3 text-sm text-black/60 dark:text-white/60">No Android phone connected.</p>
+    <div class="py-3 text-sm text-black/60 dark:text-white/60" data-testid="health-connect-steps">
+      <p class="font-medium text-black/80 dark:text-white/80">No Android phone connected.</p>
+      @if (nativeAvailable) {
+        <p class="mt-1">Use the Android health connection controls above: allow your metrics, then connect.</p>
+      } @else {
+        <p class="mt-1">A phone can only be connected from the LifeTrack Android app, not from this web page:</p>
+        <ol class="mt-1 list-decimal pl-5">
+          <li>Open the LifeTrack Android app and sign in with this same account.</li>
+          <li>Go to Health, tick the metrics and the consent box, and tap "Allow selected metrics".</li>
+          <li>Tap "Connect selected metrics". Your data appears here after the first sync.</li>
+        </ol>
+        <p class="mt-1">The app and this page must use the same server ({{ serverUrl.host }}).</p>
+      }
+    </div>
   } @else {
     @let linked = connection()!;
-    <div class="mb-4 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+    <div class="mb-4 flex flex-wrap gap-x-8 gap-y-3 text-sm" role="status" data-testid="health-sync-status">
       <div><span class="text-black/50 dark:text-white/50">Connection</span><p class="font-medium">{{ linked.deviceName }} · {{ linked.status.replaceAll('_', ' ') }}</p></div>
       <div><span class="text-black/50 dark:text-white/50">Last successful sync</span><p>{{ linked.syncCompletedAt ? (linked.syncCompletedAt | date:'medium') : 'Never' }}</p></div>
       <div><span class="text-black/50 dark:text-white/50">Last attempted sync</span><p>{{ linked.lastAttemptedSyncAt ? (linked.lastAttemptedSyncAt | date:'medium') : 'Never' }}</p></div>
@@ -68,8 +87,12 @@
       }
       <span class="inline-flex items-center gap-1"><mat-icon>{{ linked.backgroundReadAvailable && linked.backgroundReadGranted ? 'check_circle' : 'error_outline' }}</mat-icon>{{ !linked.backgroundReadAvailable ? 'Background reads unavailable' : linked.backgroundReadGranted ? 'Background reads permitted' : 'Background permission needed' }}</span>
     </div>
-    @if (linked.errorCode || stale()) {
-      <p role="status" class="mb-4 text-sm text-loss">{{ linked.errorCode ? ('Sync problem: ' + linked.errorCode.replaceAll('_', ' ')) : 'Sync is overdue. Android execution or connectivity may be delayed.' }}</p>
+    @if (linked.disconnectedAt) {
+      <p role="status" class="mb-4 text-sm" data-testid="health-disconnected">This phone is disconnected, so no new data is being imported. {{ nativeAvailable ? 'Tap "Connect selected metrics" above to resume syncing.' : 'Open the LifeTrack Android app, go to Health and tap "Connect selected metrics".' }}</p>
+    } @else if (linked.errorCode || stale()) {
+      <p role="status" class="mb-4 text-sm text-loss">{{ linked.errorCode ? describeSyncProblem(linked.errorCode) : 'Sync is overdue. Android execution or connectivity may be delayed.' }}</p>
+    } @else if (!linked.syncCompletedAt) {
+      <p class="mb-4 text-sm">Waiting for the first successful sync.</p>
     }
     <div class="mb-5 flex flex-wrap gap-2">
       <button mat-button (click)="disconnect(false)" [disabled]="busy() || !!linked.disconnectedAt"><mat-icon>link_off</mat-icon>Disconnect</button>

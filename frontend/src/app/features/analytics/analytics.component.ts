@@ -260,8 +260,7 @@ export class AnalyticsComponent implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
-        this.error.set(err?.error?.error?.message ?? 'Failed to load analytics.');
-        this.toast.error(err?.error?.error?.message ?? 'Failed to load analytics.');
+        this.error.set(err?.error?.message ?? 'Failed to load analytics.');
       },
     });
   }

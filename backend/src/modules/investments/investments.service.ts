@@ -1,4 +1,4 @@
-import { InvestmentStatus, Prisma, RecurrenceInterval } from "@prisma/client";
+import { InvestmentStatus, Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../utils/app-error";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
@@ -6,19 +6,15 @@ import { computeRoiPercent } from "../../utils/finance-calculations.util";
 import { CreateInvestmentInput, UpdateInvestmentInput } from "./investments.dto";
 import { Request } from "express";
 import { calculateFd, TenureUnit } from "../fd/fd-calculation.util";
+import { addRecurrenceInterval, resolveNextRecurrenceOnUpdate } from "../../utils/recurrence.util";
 
 function toNumber(value: Prisma.Decimal | null | undefined): number | null {
   if (value === null || value === undefined) return null;
   return Number(value);
 }
 
-function addInterval(date: Date, interval: RecurrenceInterval): Date {
-  const next = new Date(date);
-  if (interval === "WEEKLY") next.setDate(next.getDate() + 7);
-  else if (interval === "MONTHLY") next.setMonth(next.getMonth() + 1);
-  else if (interval === "YEARLY") next.setFullYear(next.getFullYear() + 1);
-  return next;
-}
+/** Month-end-clamped (Jan 31 + 1 month = Feb 28, not Mar 3) — see recurrence.util. */
+const addInterval = addRecurrenceInterval;
 
 /** Adds computed `profit` and `roiPercent` fields and converts Decimal fields to plain numbers. */
 export function serializeInvestment<T extends Record<string, unknown>>(investment: T) {
@@ -179,10 +175,10 @@ export const investmentsService = {
     if (!existing) throw AppError.notFound("Investment not found");
 
     const effectiveDate = input.purchaseDate ?? existing.purchaseDate;
-    const effectiveInterval = input.recurrenceInterval ?? existing.recurrenceInterval;
-    const effectiveIsRecurring = input.isRecurring ?? existing.isRecurring;
-    const nextRecurrenceDate =
-      effectiveIsRecurring && effectiveInterval ? addInterval(effectiveDate, effectiveInterval) : null;
+    const nextRecurrenceDate = resolveNextRecurrenceOnUpdate(
+      { ...existing, date: existing.purchaseDate },
+      { date: input.purchaseDate, isRecurring: input.isRecurring, recurrenceInterval: input.recurrenceInterval }
+    );
     const effectiveCategory = input.category ?? existing.category;
     let fdResult = null;
     if (effectiveCategory === "FIXED_DEPOSIT") {

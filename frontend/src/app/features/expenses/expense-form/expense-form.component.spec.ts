@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { dialogProviders } from '../../../testing/test-providers';
 import { ExpenseFormComponent } from './expense-form.component';
 
 describe('ExpenseFormComponent', () => {
@@ -8,7 +9,8 @@ describe('ExpenseFormComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ExpenseFormComponent]
+      imports: [ExpenseFormComponent],
+      providers: dialogProviders(),
     })
     .compileComponents();
 

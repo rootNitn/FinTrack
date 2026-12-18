@@ -10,6 +10,7 @@ import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CalendarService } from '../calendar.service';
+import { toLocalDateKey } from '../../../shared/utils/date.util';
 import { CalendarTransaction, CalendarDataType } from '../calendar.model';
 import { CalendarDayDetailComponent } from '../calendar-day-detail/calendar-day-detail.component';
 import { formatCurrency } from '../../../shared/utils/currency.util';
@@ -200,6 +201,6 @@ export class CalendarComponent implements OnInit {
   }
 
   formatDateKey(date: Date): string {
-    return date.toISOString().split('T')[0];
+    return toLocalDateKey(date);
   }
 }

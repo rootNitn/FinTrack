@@ -199,4 +199,8 @@ export class TaxFilingWorkspaceComponent implements OnInit {
   openReports(): void {
     this.router.navigate(['/tax/reports']);
   }
+
+  openItrFiling(): void {
+    this.router.navigate(['/tax/itr-filing']);
+  }
 }

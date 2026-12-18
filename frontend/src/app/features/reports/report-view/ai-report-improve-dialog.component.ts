@@ -20,7 +20,7 @@ import { formatCurrency } from '../../../shared/utils/currency.util';
           <span class="text-2xl">✨</span>
           <h2 class="text-xl font-semibold">AI Improvement Recommendations</h2>
         </div>
-        <button mat-icon-button (click)="dialogRef.close()">
+        <button mat-icon-button (click)="dialogRef.close()" aria-label="Close">
           <mat-icon>close</mat-icon>
         </button>
       </div>

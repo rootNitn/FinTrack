@@ -4,7 +4,6 @@ import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { planGuard } from './core/guards/plan.guard';
-import { ShellComponent } from './layout/shell/shell.component';
 
 /** Redirects a marketing-page path (e.g. /pricing) to the single-page landing route + anchor. */
 function landingSectionRedirect(fragment: string) {
@@ -37,7 +36,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    component: ShellComponent,
+    loadComponent: () => import('./layout/shell/shell.component').then((m) => m.ShellComponent),
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -170,6 +169,11 @@ export const routes: Routes = [
         path: 'crypto',
         data: { category: 'CRYPTO' },
         loadComponent: () => import('./features/asset-dashboard/asset-dashboard.component').then((m) => m.AssetDashboardComponent),
+      },
+      {
+        // Headlines are public information, so there is no plan guard.
+        path: 'news',
+        loadComponent: () => import('./features/news/news.component').then((m) => m.NewsComponent),
       },
       {
         path: 'mutual-funds/:key',
@@ -313,6 +317,11 @@ export const routes: Routes = [
         canActivate: [planGuard('PRO')],
         loadComponent: () =>
           import('./features/tax/tax-filing-workspace/tax-filing-workspace.component').then((m) => m.TaxFilingWorkspaceComponent),
+      },
+      {
+        path: 'tax/itr-filing',
+        canActivate: [planGuard('PRO')],
+        loadComponent: () => import('./features/tax/itr-filing/itr-filing.component').then((m) => m.ItrFilingComponent),
       },
       {
         path: 'tax/history',

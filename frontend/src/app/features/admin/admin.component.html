@@ -39,13 +39,14 @@
         [loading]="usersLoading()"
         [searchable]="false"
         [serverSide]="true"
+        [pageIndex]="usersPageIndex()"
         [totalCount]="usersTotal()"
         [pageSize]="usersPageSize()"
         (page)="onUsersPage($event)"
         emptyTitle="No users found"
       >
         <ng-template #rowActions let-row>
-          <button mat-icon-button [matMenuTriggerFor]="menu" matTooltip="Actions">
+          <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="User actions" matTooltip="Actions">
             <mat-icon>more_vert</mat-icon>
           </button>
           <mat-menu #menu="matMenu">
@@ -71,11 +72,19 @@
         [loading]="auditLoading()"
         [searchable]="false"
         [serverSide]="true"
+        [pageIndex]="auditPageIndex()"
         [totalCount]="auditTotal()"
         [pageSize]="auditPageSize()"
         (page)="onAuditPage($event)"
         emptyTitle="No audit log entries"
       />
     </div>
+  </mat-tab>
+  <mat-tab label="Background jobs">
+    <ng-template matTabContent>
+      <div class="p-4">
+        <app-background-status group="all" />
+      </div>
+    </ng-template>
   </mat-tab>
 </mat-tab-group>

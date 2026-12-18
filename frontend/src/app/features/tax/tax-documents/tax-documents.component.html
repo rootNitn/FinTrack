@@ -42,16 +42,16 @@
   emptyMessage="Upload a Salary Slip, Form 16, AIS or Form 26AS document to get started."
 >
   <ng-template #rowActions let-row>
-    <button mat-icon-button (click)="preview(row, $event)" matTooltip="Preview">
+    <button mat-icon-button (click)="preview(row, $event)" aria-label="Preview document" matTooltip="Preview">
       <mat-icon>visibility</mat-icon>
     </button>
-    <button mat-icon-button (click)="download(row, $event)" matTooltip="Download">
+    <button mat-icon-button (click)="download(row, $event)" aria-label="Download document" matTooltip="Download">
       <mat-icon>download</mat-icon>
     </button>
-    <button mat-icon-button (click)="showVersions(row, $event)" matTooltip="Version History">
+    <button mat-icon-button (click)="showVersions(row, $event)" aria-label="Version history" matTooltip="Version History">
       <mat-icon>history</mat-icon>
     </button>
-    <button mat-icon-button (click)="deleteDocument(row, $event)" matTooltip="Delete">
+    <button mat-icon-button (click)="deleteDocument(row, $event)" aria-label="Delete document" matTooltip="Delete">
       <mat-icon class="text-loss">delete</mat-icon>
     </button>
   </ng-template>
@@ -61,7 +61,7 @@
   <div class="glass-card p-4 mt-6">
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-lg font-semibold">Version History — {{ doc.fileName }}</h2>
-      <button mat-icon-button (click)="closeVersions()" matTooltip="Close">
+      <button mat-icon-button (click)="closeVersions()" aria-label="Close version history" matTooltip="Close">
         <mat-icon>close</mat-icon>
       </button>
     </div>

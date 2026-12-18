@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { looseBoolean, MAX_MONEY, MONEY_TOO_LARGE } from "../../utils/zod-helpers";
 
 export const updateSettingsSchema = z.object({
   currency: z.string().length(3).optional(),
   theme: z.enum(["light", "dark"]).optional(),
-  largeExpenseThreshold: z.coerce.number().nonnegative().optional(),
+  largeExpenseThreshold: z.coerce.number().nonnegative().max(MAX_MONEY, MONEY_TOO_LARGE).optional(),
   notificationPreferences: z
     .object({
       fdMaturity: z.boolean().optional(),
@@ -38,12 +39,12 @@ export const updateSettingsSchema = z.object({
   targetDebtPercent: z.coerce.number().min(0).max(100).nullable().optional(),
   targetGoldPercent: z.coerce.number().min(0).max(100).nullable().optional(),
   /** Retirement Readiness / FI Ratio inputs. Null expense = fall back to current monthly expenses; null rate = 4%. */
-  retirementMonthlyExpense: z.coerce.number().nonnegative().nullable().optional(),
+  retirementMonthlyExpense: z.coerce.number().nonnegative().max(MAX_MONEY, MONEY_TOO_LARGE).nullable().optional(),
   retirementWithdrawalRatePercent: z.coerce.number().min(1).max(20).nullable().optional(),
   country: z.string().length(2).toUpperCase().optional(),
   /** Ignored server-side when the resulting country is "IN" — India's fiscal year is fixed at April by law. */
   financialYearStartMonth: z.coerce.number().int().min(1).max(12).optional(),
-  aiChatEnabled: z.coerce.boolean().optional(),
+  aiChatEnabled: looseBoolean().optional(),
 });
 
 export type UpdateSettingsInput = z.infer<typeof updateSettingsSchema>;
@@ -60,21 +61,39 @@ const backupRecordSchema = z
 
 const backupArraySchema = z.array(backupRecordSchema).optional();
 
-export const restoreBackupSchema = z.object({
-  bankAccounts: backupArraySchema,
-  familyMembers: backupArraySchema,
-  goals: backupArraySchema,
-  investments: backupArraySchema,
-  expenses: backupArraySchema,
-  incomes: backupArraySchema,
-  budgets: backupArraySchema,
-  fdPortfolios: backupArraySchema,
-  creditCards: backupArraySchema,
-  creditCardStatements: backupArraySchema,
-  creditCardPayments: backupArraySchema,
-  transactions: backupArraySchema,
-  importHistory: backupArraySchema,
-  settings: z.record(z.string(), z.unknown()).nullable().optional(),
-});
+export const restoreBackupSchema = z
+  .object({
+    bankAccounts: backupArraySchema,
+    familyMembers: backupArraySchema,
+    goals: backupArraySchema,
+    investments: backupArraySchema,
+    expenses: backupArraySchema,
+    incomes: backupArraySchema,
+    budgets: backupArraySchema,
+    fdPortfolios: backupArraySchema,
+    creditCards: backupArraySchema,
+    creditCardStatements: backupArraySchema,
+    creditCardPayments: backupArraySchema,
+    transactions: backupArraySchema,
+    importHistory: backupArraySchema,
+    settings: z.record(z.string(), z.unknown()).nullable().optional(),
+  })
+  // Restore deletes the user's existing data first, so `{}` or an unrelated JSON file must not pass.
+  .refine(
+    (backup) =>
+      [
+        backup.bankAccounts,
+        backup.familyMembers,
+        backup.goals,
+        backup.investments,
+        backup.expenses,
+        backup.incomes,
+        backup.budgets,
+        backup.fdPortfolios,
+        backup.creditCards,
+        backup.transactions,
+      ].some((section) => Array.isArray(section)),
+    { message: "Backup file contains no recognizable data sections" },
+  );
 
 export type RestoreBackupInput = z.infer<typeof restoreBackupSchema>;

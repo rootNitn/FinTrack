@@ -27,6 +27,14 @@ export class BusinessService {
     return this.api.post<BusinessProfile>('/businesses/profiles', payload);
   }
 
+  createSampleBusiness(): Observable<BusinessProfile> {
+    return this.api.post<BusinessProfile>('/businesses/sample', {});
+  }
+
+  removeSampleBusiness(businessId: string): Observable<{ message: string }> {
+    return this.api.delete<{ message: string }>(`/businesses/sample/${businessId}`);
+  }
+
   listAccounts(businessId: string): Observable<BusinessAccount[]> {
     return this.api.get<BusinessAccount[]>(`/businesses/profiles/${businessId}/accounts`);
   }
@@ -88,6 +96,7 @@ export class BusinessService {
   }
 
   suppliers(businessId: string): Observable<BusinessSupplier[]> { return this.api.get<BusinessSupplier[]>(`/businesses/profiles/${businessId}/suppliers`); }
+  createSupplier(payload: { businessId: string; name: string; phone?: string }): Observable<BusinessSupplier> { return this.api.post<BusinessSupplier>('/businesses/suppliers', payload); }
   boms(businessId: string): Observable<BusinessBom[]> { return this.api.get<BusinessBom[]>(`/businesses/profiles/${businessId}/boms`); }
   expiryAlerts(businessId: string): Observable<BusinessExpiryAlert[]> { return this.api.get<BusinessExpiryAlert[]>(`/businesses/profiles/${businessId}/expiry-alerts`); }
   createPurchaseOrder(payload: { businessId: string; supplierId: string; orderNumber: string; lines: Array<{ productId: string; orderedQuantity: number; unitCost: number }> }): Observable<unknown> { return this.api.post<unknown>('/businesses/purchase-orders', payload); }

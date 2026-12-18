@@ -20,10 +20,10 @@
         <div class="mb-2 flex items-start justify-between">
           <p class="font-medium">{{ goal.type.replaceAll('_', ' ') }}</p>
           <div class="flex gap-1">
-            <button mat-icon-button (click)="openEditDialog(goal)" matTooltip="Edit">
+            <button mat-icon-button (click)="openEditDialog(goal)" aria-label="Edit health goal" matTooltip="Edit">
               <mat-icon class="!text-base">edit</mat-icon>
             </button>
-            <button mat-icon-button (click)="remove(goal)" matTooltip="Delete">
+            <button mat-icon-button (click)="remove(goal)" aria-label="Delete health goal" matTooltip="Delete">
               <mat-icon class="!text-base text-loss">delete</mat-icon>
             </button>
           </div>

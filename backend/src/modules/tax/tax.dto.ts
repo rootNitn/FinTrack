@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { looseBoolean, MAX_MONEY, MONEY_TOO_LARGE } from "../../utils/zod-helpers";
 
-const num = () => z.coerce.number().min(0).default(0);
+const num = () => z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).default(0);
+const optionalMoney = () => z.coerce.number().min(0).max(MAX_MONEY, MONEY_TOO_LARGE).optional();
 
 export const personalDetailsSchema = z.object({
   age: z.coerce.number().int().min(0).max(120),
@@ -63,9 +65,9 @@ export const deductionsSchema = z.object({
   section80C: num(),
   section80CCD1B: num(),
   section80DSelf: num(),
-  isSelfOrFamilySenior: z.coerce.boolean().default(false),
+  isSelfOrFamilySenior: looseBoolean().default(false),
   section80DParents: num(),
-  isParentsSenior: z.coerce.boolean().default(false),
+  isParentsSenior: looseBoolean().default(false),
   section80E: num(),
   section80G: num(),
   employerNpsContribution: num(),
@@ -94,12 +96,12 @@ export const saveTaxCalculationSchema = z.object({
 export const whatIfTaxSchema = calculateTaxSchema.extend({
   overrides: z
     .object({
-      section80C: z.coerce.number().min(0).optional(),
-      section80CCD1B: z.coerce.number().min(0).optional(),
-      section80DSelf: z.coerce.number().min(0).optional(),
-      homeLoanInterest: z.coerce.number().min(0).optional(),
-      hraReceived: z.coerce.number().min(0).optional(),
-      rentPaid: z.coerce.number().min(0).optional(),
+      section80C: optionalMoney(),
+      section80CCD1B: optionalMoney(),
+      section80DSelf: optionalMoney(),
+      homeLoanInterest: optionalMoney(),
+      hraReceived: optionalMoney(),
+      rentPaid: optionalMoney(),
     })
     .optional(),
 });

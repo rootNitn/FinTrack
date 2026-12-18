@@ -161,7 +161,8 @@ export class BankReconciliationDialogComponent {
   }
 
   get selectedCount(): number {
-    return Object.values(this.importRowState()).filter((s) => s.selected).length;
+    const committed = this.committedRowNumbers();
+    return Object.entries(this.importRowState()).filter(([rowNumber, s]) => s.selected && !committed.has(Number(rowNumber))).length;
   }
 
   /** Converts the selected unmatched rows into real Expense/Income entries in one click. */
@@ -169,8 +170,11 @@ export class BankReconciliationDialogComponent {
     const res = this.result();
     if (!res) return;
 
+    // Rows that were already added must never be posted again: the server commits with `force`, so a
+    // second click would create duplicates and adjust the bank balance twice.
+    const alreadyCommitted = this.committedRowNumbers();
     const entries: BankImportCommitEntry[] = Object.entries(this.importRowState())
-      .filter(([, s]) => s.selected)
+      .filter(([rowNumberStr, s]) => s.selected && !alreadyCommitted.has(Number(rowNumberStr)))
       .map(([rowNumberStr, s]) => {
         const rowNumber = Number(rowNumberStr);
         const row = res.rows.find((r) => r.rowNumber === rowNumber)!;
@@ -197,7 +201,11 @@ export class BankReconciliationDialogComponent {
       next: (result: BankImportCommitResult) => {
         this.committing.set(false);
         this.commitSummary.set({ created: result.created, failed: result.failed });
-        this.committedRowNumbers.set(new Set(result.results.filter((r) => r.success).map((r) => r.rowNumber)));
+        this.committedRowNumbers.update((existing) => {
+          const merged = new Set(existing);
+          result.results.filter((r) => r.success).forEach((r) => merged.add(r.rowNumber));
+          return merged;
+        });
         if (result.failed) {
           this.toast.error(`${result.created} row(s) added, ${result.failed} failed.`);
         } else {

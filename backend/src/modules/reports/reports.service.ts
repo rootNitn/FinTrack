@@ -1,3 +1,4 @@
+import { InvestmentStatus } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../utils/app-error";
 import { serializeInvestment } from "../investments/investments.service";
@@ -8,7 +9,7 @@ async function aggregatePeriod(userId: string, from: Date, to: Date) {
   const [incomeAgg, expenseAgg, investments, netWorthSummary] = await Promise.all([
     prisma.income.aggregate({ where: { userId, date: { gte: from, lte: to } }, _sum: { amount: true } }),
     prisma.expense.aggregate({ where: { userId, date: { gte: from, lte: to } }, _sum: { amount: true } }),
-    prisma.investment.findMany({ where: { userId } }),
+    prisma.investment.findMany({ where: { userId, status: InvestmentStatus.ACTIVE } }),
     computeUserNetWorth(userId),
   ]);
 
@@ -59,7 +60,8 @@ export const reportsService = {
       case "investment": {
         const investments = await prisma.investment.findMany({ where: { userId }, orderBy: { purchaseDate: "desc" } });
         const rows = investments.map(serializeInvestment);
-        const totals = rows.reduce(
+        // The list keeps every row (with its status), but the totals describe current holdings only.
+        const totals = rows.filter((r) => r.status === InvestmentStatus.ACTIVE).reduce(
           (acc, r) => ({
             invested: acc.invested + r.principalAmount,
             currentValue: acc.currentValue + r.currentValue,

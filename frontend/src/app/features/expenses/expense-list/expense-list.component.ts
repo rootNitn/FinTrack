@@ -26,7 +26,7 @@ import { BudgetSummaryItem } from '../budgets.model';
 import { BudgetFormComponent } from '../budget-form/budget-form.component';
 import { SplitBalancesDialogComponent } from '../split-balances-dialog/split-balances-dialog.component';
 import { formatCurrency } from '../../../shared/utils/currency.util';
-import { formatDate } from '../../../shared/utils/date.util';
+import { endOfLocalDay, formatDate } from '../../../shared/utils/date.util';
 import { downloadBlob } from '../../../shared/utils/file-download.util';
 import { FamilyMember } from '../../family-members/family-members.model';
 import { FamilyMembersService } from '../../family-members/family-members.service';
@@ -71,6 +71,9 @@ export class ExpenseListComponent {
   readonly totalCount = signal(0);
   readonly pageIndex = signal(0);
   readonly pageSize = signal(10);
+  readonly searchTerm = signal('');
+  readonly sort = signal<{ active: string; direction: 'asc' | 'desc' | '' } | null>(null);
+  private searchTimer?: ReturnType<typeof setTimeout>;
   readonly fromDate = signal<Date | null>(null);
   readonly toDate = signal<Date | null>(null);
   readonly selectedCategory = signal<ExpenseCategory | ''>('');
@@ -114,9 +117,11 @@ export class ExpenseListComponent {
         page: this.pageIndex() + 1,
         limit: this.pageSize(),
         ...(this.fromDate() ? { from: this.fromDate()!.toISOString() } : {}),
-        ...(this.toDate() ? { to: this.toDate()!.toISOString() } : {}),
+        ...(this.toDate() ? { to: endOfLocalDay(this.toDate()!).toISOString() } : {}),
         ...(this.selectedCategory() ? { category: this.selectedCategory() as ExpenseCategory } : {}),
         ...(this.selectedFamilyMemberId() ? { familyMemberId: this.selectedFamilyMemberId() } : {}),
+        ...(this.searchTerm() ? { search: this.searchTerm() } : {}),
+        ...(this.sort()?.direction ? { sortBy: this.sort()!.active, sortDir: this.sort()!.direction as 'asc' | 'desc' } : {}),
       })
       .subscribe({
         next: ({ data, meta }) => {
@@ -132,7 +137,7 @@ export class ExpenseListComponent {
     this.expensesService
       .exportExcel({
         ...(this.fromDate() ? { from: this.fromDate()!.toISOString() } : {}),
-        ...(this.toDate() ? { to: this.toDate()!.toISOString() } : {}),
+        ...(this.toDate() ? { to: endOfLocalDay(this.toDate()!).toISOString() } : {}),
         ...(this.selectedCategory() ? { category: this.selectedCategory() as ExpenseCategory } : {}),
         ...(this.selectedFamilyMemberId() ? { familyMemberId: this.selectedFamilyMemberId() } : {}),
       })
@@ -194,6 +199,22 @@ export class ExpenseListComponent {
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
     this.load();
+  }
+
+  onSort(event: { active: string; direction: 'asc' | 'desc' | '' }): void {
+    this.sort.set(event);
+    this.pageIndex.set(0);
+    this.load();
+  }
+
+  /** Debounced so a request is not fired for every keystroke. */
+  onSearch(value: string): void {
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => {
+      this.searchTerm.set(value.trim());
+      this.pageIndex.set(0);
+      this.load();
+    }, 300);
   }
 
   expenseAmount(value: number): string {

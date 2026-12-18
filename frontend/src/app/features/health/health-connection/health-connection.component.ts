@@ -19,6 +19,10 @@ import { KpiCardComponent } from '../../../shared/components/kpi-card/kpi-card.c
 import { CHART_PALETTE } from '../../../shared/charts/chart-style.util';
 import { ToastService } from '../../../core/services/toast.service';
 import { HealthBridgeService, NativeHealthStatus, NativeSyncStatus } from '../../../core/services/health-bridge.service';
+import { environment } from '../../../../environments/environment';
+import { describeError, describeSyncProblem, setupHint } from './health-connect-messages.util';
+
+const SERVER_CHECK_TIMEOUT_MS = 70_000;
 
 @Component({
   selector: 'app-health-connection',
@@ -39,6 +43,23 @@ export class HealthConnectionComponent {
   readonly nativeBackground = signal(false);
   readonly nativeConsent = signal(false);
   readonly nativeBusy = signal(false);
+  readonly serverChecking = signal(false);
+  readonly serverCheck = signal<{ ok: boolean; text: string } | null>(null);
+  /** The backend this build talks to; the phone app and the website must use the same one to show the same data. */
+  readonly serverUrl = new URL(environment.apiUrl, window.location.href);
+  readonly nativeGuide = computed(() => {
+    const native = this.nativeStatus();
+    if (!native) return null;
+    return setupHint({
+      available: native.health.available,
+      sdkStatus: native.health.sdkStatus,
+      grantedMetrics: native.health.grantedMetrics,
+      syncState: native.sync.state,
+      reasonCode: native.sync.reasonCode,
+      lastSuccessfulSyncAt: native.sync.lastSuccessfulSyncAt,
+    });
+  });
+  readonly describeSyncProblem = describeSyncProblem;
   readonly connection = signal<HealthConnection | null>(null);
   readonly daily = signal<HealthDailyResponse | null>(null);
   readonly primarySourceSelection = signal<Partial<Record<HealthConnection['enabledMetrics'][number], string>>>({});
@@ -96,9 +117,9 @@ export class HealthConnectionComponent {
       if (this.nativeAvailable) void this.checkNativeStatus();
     });
   }
-  async checkNativeStatus(): Promise<void> {
-    try { this.nativeStatus.set(await this.bridge.status()); this.nativeError.set(null); }
-    catch { this.nativeError.set('Android health status is unavailable.'); }
+  async checkNativeStatus(keepError = false): Promise<void> {
+    try { this.nativeStatus.set(await this.bridge.status()); if (!keepError) this.nativeError.set(null); }
+    catch (error) { this.nativeError.set(describeError(error, 'Android health status is unavailable.')); }
   }
   selectNativeMetric(metric: string, selected: boolean): void {
     this.nativeSelected.update(values => selected ? [...new Set([...values, metric])] : values.filter(value => value !== metric));
@@ -111,7 +132,7 @@ export class HealthConnectionComponent {
       await this.checkNativeStatus();
       const granted = this.nativeStatus()?.health.grantedMetrics ?? [];
       if (this.nativeSelected().some(metric => !granted.includes(metric))) this.nativeError.set('Some selected permissions were not granted.');
-    } catch { this.nativeError.set('Permissions could not be requested. Check Health Connect availability.'); }
+    } catch (error) { this.nativeError.set(describeError(error, 'Permissions could not be requested. Check Health Connect availability.')); }
     finally { this.nativeBusy.set(false); }
   }
   async connectNativeHealth(): Promise<void> {
@@ -122,6 +143,7 @@ export class HealthConnectionComponent {
     if (!grantedMetrics.length) { this.nativeError.set('Grant at least one selected metric before connecting.'); return; }
     this.nativeBusy.set(true);
     let connection: HealthConnection | null = null;
+    let phoneStep = false;
     try {
       connection = await new Promise<HealthConnection>((resolve, reject) => this.service.connect({
         deviceName: native.health.deviceName,
@@ -132,13 +154,15 @@ export class HealthConnectionComponent {
         backgroundReadAvailable: native.health.backgroundReadAvailable,
         consent: true,
       }).subscribe({ next: resolve, error: reject }));
+      phoneStep = true;
       const sync = await this.bridge.connectHealth(connection.id, connection.generation, connection.enabledMetrics, this.nativeBackground());
       this.nativeStatus.set({ health: native.health, sync });
       await this.load();
       this.nativeError.set(null);
-    } catch {
+    } catch (error) {
       if (connection) this.service.disconnect(connection.id).subscribe({ error: () => undefined });
-      this.nativeError.set('Health connection could not be completed.');
+      const reason = describeError(error, 'Unknown error.');
+      this.nativeError.set(phoneStep ? `The phone could not start syncing: ${reason}` : `Could not register this phone with the server: ${reason}`);
     } finally { this.nativeBusy.set(false); }
   }
   async disconnectNativeHealth(): Promise<void> {
@@ -152,22 +176,45 @@ export class HealthConnectionComponent {
       if (health) this.nativeStatus.set({ health, sync });
       this.nativeError.set(null);
       await this.load();
-    } catch { this.nativeError.set('The health connection could not be disconnected.'); }
+    } catch (error) { this.nativeError.set(`The health connection could not be disconnected: ${describeError(error, 'Unknown error.')}`); }
     finally { this.nativeBusy.set(false); }
   }
   async syncNativeHealthNow(): Promise<void> {
     if (!this.nativeStatus()?.sync.connectionId || this.nativeBusy()) return;
     this.nativeBusy.set(true);
     this.nativeError.set(null);
+    let failed = false;
     try {
       const status = await this.bridge.syncNow();
       this.nativeStatus.update(current => current ? { ...current, sync: status } : current);
-    } catch { this.nativeError.set('Health sync could not complete. Check network, permissions and sign-in status.'); }
-    finally { this.nativeBusy.set(false); await this.checkNativeStatus(); }
+    } catch (error) {
+      failed = true;
+      this.nativeError.set(describeError(error, 'Health sync could not complete. Check network, permissions and sign-in status.'));
+    }
+    finally { this.nativeBusy.set(false); await this.checkNativeStatus(failed); }
+  }
+  async testServerConnection(): Promise<void> {
+    if (this.serverChecking()) return;
+    this.serverChecking.set(true);
+    this.serverCheck.set(null);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), SERVER_CHECK_TIMEOUT_MS);
+    const started = performance.now();
+    try {
+      const response = await fetch(`${this.serverUrl.origin}/health`, { signal: controller.signal, cache: 'no-store' });
+      const ms = Math.round(performance.now() - started);
+      this.serverCheck.set(response.ok
+        ? { ok: true, text: `Server reachable (${ms} ms).` }
+        : { ok: false, text: `The server answered with an error (${response.status}). Try again in a minute.` });
+    } catch {
+      this.serverCheck.set({ ok: false, text: controller.signal.aborted
+        ? 'The server did not answer within 70 seconds. Try again in a minute.'
+        : 'This phone cannot reach the server. Check Wi-Fi or mobile data.' });
+    } finally { clearTimeout(timeout); this.serverChecking.set(false); }
   }
   async openNativePermissions(): Promise<void> {
     try { await this.bridge.openPermissionSettings(); }
-    catch { this.nativeError.set('Android permission settings are unavailable.'); }
+    catch (error) { this.nativeError.set(describeError(error, 'Android permission settings are unavailable.')); }
   }
   load(): void {
     forkJoin({ status: this.service.status(), daily: this.service.daily(this.days()) }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

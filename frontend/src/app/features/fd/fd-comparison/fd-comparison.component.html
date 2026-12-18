@@ -153,7 +153,7 @@
               <td class="p-3">{{ currency(row.extraEarned) }}</td>
               <td class="p-3">{{ row.rating }} ★</td>
               <td class="p-3">
-                <button mat-icon-button [matTooltip]="isFavorite(row.bankId) ? 'Remove favorite' : 'Add favorite'" (click)="toggleFavorite(row.bankId)">
+                <button mat-icon-button [matTooltip]="isFavorite(row.bankId) ? 'Remove favorite' : 'Add favorite'" (click)="toggleFavorite(row.bankId)" [attr.aria-label]="isFavorite(row.bankId) ? 'Remove from favorites' : 'Add to favorites'">
                   <mat-icon>{{ isFavorite(row.bankId) ? 'star' : 'star_border' }}</mat-icon>
                 </button>
               </td>

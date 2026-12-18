@@ -19,8 +19,8 @@
             <td class="p-2">{{ rate.seniorCitizenRate }}%</td>
             <td class="p-2">{{ compoundingLabels[rate.compounding] }}</td>
             <td class="p-2 flex gap-1">
-              <button mat-icon-button (click)="edit(rate)"><mat-icon>edit</mat-icon></button>
-              <button mat-icon-button (click)="remove(rate)"><mat-icon>delete</mat-icon></button>
+              <button mat-icon-button (click)="edit(rate)" aria-label="Edit rate"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button (click)="remove(rate)" aria-label="Delete rate"><mat-icon>delete</mat-icon></button>
             </td>
           </tr>
         } @empty {

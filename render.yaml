@@ -32,3 +32,5 @@ services:
         sync: false
       - key: FRONTEND_URL
         sync: false
+      - key: TRUST_PROXY
+        value: "1" # Render terminates TLS in front of the service; needed for per-client rate limiting

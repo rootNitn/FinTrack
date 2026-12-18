@@ -50,38 +50,61 @@
     <mat-form-field appearance="outline" class="w-full">
       <mat-label>Current Outstanding</mat-label>
       <input matInput type="number" formControlName="currentOutstanding" />
+      @if (form.controls.currentOutstanding.invalid) {
+        <mat-error>Enter 0 or more</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-full">
       <mat-label>Statement Day (1-31)</mat-label>
       <input matInput type="number" formControlName="statementDay" />
+      @if (form.controls.statementDay.invalid) {
+        <mat-error>Enter a day from 1 to 31</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-full">
       <mat-label>Payment Due (days after statement)</mat-label>
       <input matInput type="number" formControlName="paymentDueDays" />
+      @if (form.controls.paymentDueDays.invalid) {
+        <mat-error>Enter 1 to 60 days</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-full">
       <mat-label>Annual Fee</mat-label>
       <input matInput type="number" formControlName="annualFee" />
+      @if (form.controls.annualFee.invalid) {
+        <mat-error>Enter 0 or more</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-full">
       <mat-label>Interest Rate (% per month)</mat-label>
       <input matInput type="number" formControlName="interestRatePercent" />
+      @if (form.controls.interestRatePercent.invalid) {
+        <mat-error>Enter 0 or more</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
       <mat-label>Reward rate (points per ₹100, optional)</mat-label>
       <input matInput type="number" step="0.1" formControlName="rewardRatePercent" />
-      <mat-hint>Auto-calculates points earned per statement.</mat-hint>
+      @if (form.controls.rewardRatePercent.invalid) {
+        <mat-error>Enter a rate from 0 to 20</mat-error>
+      } @else {
+        <mat-hint>Auto-calculates points earned per statement.</mat-hint>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
       <mat-label>Cashback rate % (optional)</mat-label>
       <input matInput type="number" step="0.1" formControlName="cashbackRatePercent" />
-      <mat-hint>Auto-calculates cashback earned per statement.</mat-hint>
+      @if (form.controls.cashbackRatePercent.invalid) {
+        <mat-error>Enter a rate from 0 to 20</mat-error>
+      } @else {
+        <mat-hint>Auto-calculates cashback earned per statement.</mat-hint>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="col-span-full w-full">

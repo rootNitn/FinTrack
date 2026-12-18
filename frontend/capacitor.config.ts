@@ -5,8 +5,8 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const webDir = process.env['LIFETRACK_ANDROID_WEB_DIR'] || 'dist/android-spike/browser';
 
 const config: CapacitorConfig = {
-  appId: 'com.lifetrack.app.spike',
-  appName: 'LifeTrack Spike',
+  appId: 'com.lifetrack.health',
+  appName: 'LifeTrack',
   loggingBehavior: 'none',
   webDir,
   server: { androidScheme: 'http' },

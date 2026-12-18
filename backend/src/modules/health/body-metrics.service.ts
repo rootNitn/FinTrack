@@ -26,10 +26,14 @@ async function resolveHeightCm(userId: string, explicitHeightCm?: number): Promi
   return last?.heightCm != null ? Number(last.heightCm) : undefined;
 }
 
-function computeBmi(weightKg: number, heightCm?: number): number | undefined {
+/** `bmi` is `Decimal(5, 2)`; an implausible weight/height pair is stored as no BMI rather than overflowing the column. */
+const MAX_BMI = 999.99;
+
+function computeBmi(weightKg: number, heightCm?: number): number | null | undefined {
   if (!heightCm) return undefined;
   const heightM = heightCm / 100;
-  return Number((weightKg / (heightM * heightM)).toFixed(2));
+  const bmi = Number((weightKg / (heightM * heightM)).toFixed(2));
+  return Number.isFinite(bmi) && bmi <= MAX_BMI ? bmi : null;
 }
 
 export const bodyMetricsService = {

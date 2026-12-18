@@ -1,8 +1,11 @@
 import { prisma } from "../../config/prisma";
 import { logger } from "../../config/logger";
+import { providerResult, trackJob } from "../../jobs/job-status";
 import { InvestmentInstrumentType } from "./investment-comparison.constants";
 
-const STALE_MS = 24 * 60 * 60 * 1000; // refresh at most once a day per instrument
+const STALE_MS = 24 * 60 * 60 * 1000;
+const PROVIDER_TIMEOUT_MS = 5_000;
+const BACKGROUND_RETRY_MS = 5 * 60 * 1000;
 
 type LiveSource =
   | { kind: "YAHOO_INDEX"; yahooSymbol: string; maxYears: number }
@@ -25,6 +28,10 @@ export const LIVE_CAGR_SOURCES: Partial<Record<InvestmentInstrumentType, LiveSou
   LIQUID_FUND: { kind: "MFAPI_FUND", schemeCode: 119091, maxYears: 1 }, // HDFC Liquid Fund - Direct Growth
 };
 
+const sources = Object.entries(LIVE_CAGR_SOURCES) as [InvestmentInstrumentType, LiveSource][];
+let refreshInProgress: Promise<void> | undefined;
+let nextBackgroundRefreshAt = 0;
+
 function symbolFor(type: InvestmentInstrumentType): string {
   return `CAGR_${type}`;
 }
@@ -39,7 +46,9 @@ interface CagrPoint {
 }
 
 async function fetchYahooIndexCagr(yahooSymbol: string, maxYears: number): Promise<CagrPoint | null> {
-  const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?range=${maxYears}y&interval=1mo`);
+  const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?range=${maxYears}y&interval=1mo`, {
+    signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+  });
   if (!res.ok) throw new Error(`Yahoo Finance request failed for ${yahooSymbol}: ${res.status}`);
   const data = (await res.json()) as {
     chart?: { result?: { timestamp?: number[]; indicators?: { quote?: { close?: (number | null)[] }[] } }[] };
@@ -61,7 +70,9 @@ async function fetchYahooIndexCagr(yahooSymbol: string, maxYears: number): Promi
 }
 
 async function fetchMfapiFundCagr(schemeCode: number, maxYears: number): Promise<CagrPoint | null> {
-  const res = await fetch(`https://api.mfapi.in/mf/${schemeCode}`);
+  const res = await fetch(`https://api.mfapi.in/mf/${schemeCode}`, {
+    signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+  });
   if (!res.ok) throw new Error(`mfapi.in request failed for scheme ${schemeCode}: ${res.status}`);
   const data = (await res.json()) as { data?: { date: string; nav: string }[] };
   const navs = data.data ?? [];
@@ -98,52 +109,67 @@ function fetchLiveCagr(source: LiveSource): Promise<CagrPoint | null> {
   return source.kind === "YAHOO_INDEX" ? fetchYahooIndexCagr(source.yahooSymbol, source.maxYears) : fetchMfapiFundCagr(source.schemeCode, source.maxYears);
 }
 
-/** Fetches live trailing CAGR for every mapped instrument and caches it in the shared MarketRate table. */
-export async function refreshLiveCagrRates(): Promise<void> {
-  const now = new Date();
-  for (const [type, source] of Object.entries(LIVE_CAGR_SOURCES) as [InvestmentInstrumentType, LiveSource][]) {
+function refreshRates(entries: typeof sources): Promise<void> {
+  if (refreshInProgress) return refreshInProgress;
+  nextBackgroundRefreshAt = Date.now() + BACKGROUND_RETRY_MS;
+
+  refreshInProgress = trackJob("investmentBenchmarks", () => Promise.all(entries.map(async ([type, source]) => {
     try {
       const result = await fetchLiveCagr(source);
-      if (!result) continue;
+      if (!result || !Number.isFinite(result.percent)) return false;
       const symbol = symbolFor(type);
       const unit = `${round2(result.years)}y`;
       const price = round2(result.percent);
+      const asOf = new Date();
       await prisma.marketRate.upsert({
         where: { symbol },
-        create: { symbol, label: type, unit, price, changeAmount: 0, changePercent: 0, asOf: now },
-        update: { unit, price, changeAmount: 0, changePercent: 0, asOf: now },
+        create: { symbol, label: type, unit, price, changeAmount: 0, changePercent: 0, asOf },
+        update: { unit, price, changeAmount: 0, changePercent: 0, asOf },
       });
+      return true;
     } catch (err) {
       logger.error({ err, type }, "Failed to refresh live CAGR rate");
+      return false;
     }
-  }
+  })), (results) => providerResult(results.filter(Boolean).length, results.filter((ok) => !ok).length))
+    .then(() => undefined).finally(() => {
+    refreshInProgress = undefined;
+    });
+  return refreshInProgress;
+}
+
+/** Refreshes the benchmark cache for the scheduled job. */
+export function refreshLiveCagrRates(): Promise<void> {
+  return refreshRates(sources);
 }
 
 export interface LiveCagrResult {
   percent: number;
   years: number;
   asOf: Date;
+  isStale: boolean;
 }
 
-/** Returns cached live CAGR rates for all mapped instrument types, refreshing stale/missing ones first. */
+/** Reads the benchmark cache and schedules a refresh for missing or stale rates. */
 export async function getLiveCagrRates(): Promise<Partial<Record<InvestmentInstrumentType, LiveCagrResult>>> {
-  const types = Object.keys(LIVE_CAGR_SOURCES) as InvestmentInstrumentType[];
-  const symbols = types.map(symbolFor);
-
-  let rows = await prisma.marketRate.findMany({ where: { symbol: { in: symbols } } });
-  const isStale = rows.length < symbols.length || rows.some((r) => Date.now() - r.asOf.getTime() > STALE_MS);
-
-  if (isStale) {
-    await refreshLiveCagrRates();
-    rows = await prisma.marketRate.findMany({ where: { symbol: { in: symbols } } });
-  }
-
+  const rows = await prisma.marketRate.findMany({
+    where: { symbol: { in: sources.map(([type]) => symbolFor(type)) } },
+  });
   const bySymbol = new Map(rows.map((r) => [r.symbol, r]));
+  const now = Date.now();
+  const staleSources: typeof sources = [];
   const out: Partial<Record<InvestmentInstrumentType, LiveCagrResult>> = {};
-  for (const type of types) {
+  for (const entry of sources) {
+    const [type] = entry;
     const row = bySymbol.get(symbolFor(type));
-    if (!row) continue;
-    out[type] = { percent: Number(row.price), years: parseFloat(row.unit), asOf: row.asOf };
+    const isStale = !row || now - row.asOf.getTime() >= STALE_MS;
+    if (isStale) staleSources.push(entry);
+    if (row) {
+      out[type] = { percent: Number(row.price), years: parseFloat(row.unit), asOf: row.asOf, isStale };
+    }
+  }
+  if (staleSources.length && now >= nextBackgroundRefreshAt) {
+    void refreshRates(staleSources);
   }
   return out;
 }

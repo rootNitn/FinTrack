@@ -39,6 +39,8 @@ export interface MutualFundHolding {
   xirrPercent: number | null;
   benchmarkPercent: number | null;
   benchmarkLabel: string | null;
+  benchmarkAsOf?: string | null;
+  benchmarkIsStale?: boolean;
   rating: MutualFundRating | null;
   ratingBasis: MutualFundRatingBasis | null;
   lastRefreshAt: string | null;

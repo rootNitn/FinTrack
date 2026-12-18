@@ -24,7 +24,7 @@ export class FinancialLevelComponent implements OnInit {
   ngOnInit(): void {
     this.service.getSummary().subscribe({
       next: (result) => { this.summary.set(result); this.loading.set(false); },
-      error: (err) => { this.loading.set(false); this.toast.error(err?.error?.error?.message ?? 'Failed to load financial progression.'); },
+      error: () => this.loading.set(false),
     });
   }
 

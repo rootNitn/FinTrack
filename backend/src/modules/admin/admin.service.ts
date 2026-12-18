@@ -52,7 +52,7 @@ export const adminService = {
       prisma.investment.count(),
       prisma.expense.count(),
       prisma.income.count(),
-      prisma.investment.aggregate({ _sum: { currentValue: true, principalAmount: true } }),
+      prisma.investment.aggregate({ where: { status: "ACTIVE" }, _sum: { currentValue: true, principalAmount: true } }),
     ]);
 
     return {

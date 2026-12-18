@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, NgZone, computed, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, concatMap, catchError, finalize, from, map, of, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -26,23 +26,44 @@ import {
 } from '../models/auth.model';
 import { TokenStorageService } from './token-storage.service';
 import { HealthBridgeService } from './health-bridge.service';
+import { effectivePlanTier } from './plan-tier.util';
 
 const PLAN_RANK: Record<PlanTier, number> = { FREE: 0, PLUS: 1, PRO: 2 };
+// setTimeout delays above 2^31-1 ms (~24.8 days) overflow and fire immediately.
+const MAX_TIMER_DELAY_MS = 2_147_483_647;
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly tokenStorage = inject(TokenStorageService);
   private readonly healthBridge = inject(HealthBridgeService);
+  private readonly ngZone = inject(NgZone);
   private readonly baseUrl = environment.apiUrl;
   private refreshInFlight: Observable<AuthResponse> | null = null;
   private sessionVersion = 0;
 
   private readonly currentUserSignal = signal<AuthUser | null>(null);
+  /** Re-evaluated when the subscription expires mid-session (see the effect in the constructor). */
+  private readonly clock = signal(Date.now());
   readonly currentUser = this.currentUserSignal.asReadonly();
   readonly isAuthenticated = computed(() => this.currentUserSignal() !== null);
   readonly isAdmin = computed(() => this.currentUserSignal()?.role === 'ADMIN');
-  readonly planTier = computed<PlanTier>(() => this.currentUserSignal()?.planTier ?? 'FREE');
+  readonly planTier = computed<PlanTier>(() => effectivePlanTier(this.currentUserSignal(), this.clock()));
+
+  constructor() {
+    // Flip to FREE at the moment the plan expires instead of waiting for the next reload. The timer
+    // runs outside Angular's zone so a pending expiry never keeps the app "unstable".
+    effect((onCleanup) => {
+      const expiresAt = this.currentUserSignal()?.planExpiresAt;
+      if (!expiresAt) return;
+      const delay = Date.parse(expiresAt) - Date.now();
+      if (!Number.isFinite(delay) || delay <= 0 || delay > MAX_TIMER_DELAY_MS) return;
+      const handle = this.ngZone.runOutsideAngular(() =>
+        setTimeout(() => this.ngZone.run(() => this.clock.set(Date.now())), delay + 1000),
+      );
+      onCleanup(() => clearTimeout(handle));
+    });
+  }
 
   /** True if the current user (or an ADMIN, who always passes) is on `minPlan` or higher. */
   hasPlan(minPlan: PlanTier): boolean {

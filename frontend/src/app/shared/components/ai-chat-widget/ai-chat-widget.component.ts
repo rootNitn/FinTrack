@@ -95,7 +95,7 @@ export class AiChatWidgetComponent {
         this.scrollToBottomSoon();
       },
       error: (err) => {
-        const message = err?.error?.error?.message ?? 'Something went wrong. Please try again.';
+        const message = err?.error?.message ?? 'Something went wrong. Please try again.';
         this.messages.update((msgs) => [...msgs, { role: 'assistant', text: message, isError: true }]);
         this.sending.set(false);
         this.scrollToBottomSoon();
@@ -117,7 +117,7 @@ export class AiChatWidgetComponent {
       },
       error: (err) => {
         this.confirmingAction.set(false);
-        const message = err?.error?.error?.message ?? 'Could not complete that action. Please try again.';
+        const message = err?.error?.message ?? 'Could not complete that action. Please try again.';
         this.messages.update((msgs) => [...msgs, { role: 'assistant', text: message, isError: true }]);
         this.scrollToBottomSoon();
       },

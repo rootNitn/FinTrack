@@ -17,16 +17,17 @@ export interface PricingPlan {
 }
 
 export const PAID_PLAN_CHECKOUT_ENABLED = false;
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.lifetrack.health';
 
 export const PRICING_PLANS: PricingPlan[] = [
   {
     id: 'free',
     name: 'Free',
-    tagline: 'Start understanding your money today',
+    tagline: 'A clearer picture of your everyday life',
     monthlyPrice: 0,
     yearlyPrice: 0,
     ctaLabel: 'Get Started Free',
-    features: ['Dashboard', 'Income & Expenses', 'Transactions', 'Basic Goals', 'Basic Investment Tracking', 'Calendar'],
+    features: ['Dashboard', 'Health & Wellness Tracker', 'Daily Habit Planner', 'Income & Expenses', 'Transactions', 'Basic Goals', 'Basic Investment Tracking', 'Market News', 'Calendar'],
   },
   {
     id: 'plus',
@@ -50,7 +51,7 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: 'pro',
     name: 'Pro',
-    tagline: 'The complete financial command center',
+    tagline: 'The complete personal command center',
     monthlyPrice: 399,
     yearlyPrice: 3990,
     ctaLabel: 'Start Pro',
@@ -82,11 +83,14 @@ export interface ComparisonRow {
 
 export const COMPARISON_ROWS: ComparisonRow[] = [
   { feature: 'Dashboard', free: true, plus: true, pro: true },
+  { feature: 'Health & Wellness Tracker', free: true, plus: true, pro: true },
+  { feature: 'Daily Habit Planner', free: true, plus: true, pro: true },
   { feature: 'Transactions', free: true, plus: true, pro: true },
   { feature: 'Income', free: true, plus: true, pro: true },
   { feature: 'Expenses', free: true, plus: true, pro: true },
   { feature: 'Goals', free: true, plus: true, pro: true },
   { feature: 'Investments', free: true, plus: true, pro: true },
+  { feature: 'Market News', free: true, plus: true, pro: true },
   { feature: 'Analytics', free: false, plus: true, pro: true },
   { feature: 'Financial Health', free: false, plus: true, pro: true },
   { feature: 'Financial Progress', free: false, plus: true, pro: true },
@@ -116,6 +120,7 @@ export const FEATURE_CARDS: FeatureCard[] = [
   { icon: 'flight_takeoff', title: 'Financial Independence', description: 'See your FI number, your progress toward it, and how much of your expenses passive income covers.' },
   { icon: 'smart_toy', title: 'AI Financial Assistant', description: 'Ask questions about your finances and get insights from your recorded data.' },
   { icon: 'compare_arrows', title: 'Investment Comparison', description: 'Compare investment options side-by-side using relevant metrics.' },
+  { icon: 'newspaper', title: 'Market News', description: 'Daily headlines on stocks, mutual funds, bonds, the economy, personal finance and gold from leading Indian business publishers — with photos, topic tabs and search.' },
   { icon: 'sync_alt', title: 'Bank Accounts & Reconciliation', description: 'Track multiple bank accounts and reconcile statements against your recorded transactions.' },
   { icon: 'credit_card', title: 'Credit Cards', description: 'Track utilization, statements, payments, rewards/cashback and due-date reminders across every card.' },
   { icon: 'savings', title: 'Fixed Deposits', description: 'Compare rates across providers, track your FD portfolio, and manage renewals or premature withdrawals.' },
@@ -129,10 +134,12 @@ export const FEATURE_CARDS: FeatureCard[] = [
   { icon: 'query_stats', title: 'Analytics', description: 'Understand spending, savings, investment and net-worth trends over time.' },
   { icon: 'summarize', title: 'Reports & Exports', description: 'Generate monthly, quarterly, yearly, investment, expense and goal reports — export as Excel, CSV or PDF.' },
   { icon: 'receipt_long', title: 'Tax Planning', description: 'Compare old vs new regimes, import documents, and get tax-saving suggestions with Excel/PDF export.' },
+  { icon: 'request_page', title: 'Specialized Tax Calculators', description: 'Capital gains, advance tax, HRA, gratuity and leave-encashment calculators built for Indian taxpayers.' },
   { icon: 'calculate', title: 'Financial Calculators', description: 'SIP, EMI, retirement, FIRE and 15+ other what-if calculators.' },
-  { icon: 'monitor_heart', title: 'Health & Wellness Tracker', description: 'Track vitals, workouts, medications, appointments and lab reports alongside your finances.' },
+  { icon: 'monitor_heart', title: 'Health & Wellness Tracker', description: 'Track vitals, body metrics, daily wellness, workouts, medications, appointments, health goals and lab report trends.' },
+  { icon: 'checklist', title: 'Daily Habit Planner', description: 'Set personal routines such as water and bedtime goals, then mark your progress on a monthly calendar.' },
   { icon: 'phone_android', title: 'Android App (In Development)', description: 'A mobile Android version with finance workflows and optional Health Connect support is in development; it is not yet available as a public release.' },
-  { icon: 'store', title: 'Business Operations', description: 'Manage manufacturing, retail and service workflows with inventory, sales, receivables and double-entry accounting.' },
+  { icon: 'store', title: 'Business Operations', description: 'Manage manufacturing, retail and service workflows with inventory, sales, receivables and double-entry accounting. New to business? Simple mode, a setup checklist and a one-click sample shop make it easy to start.' },
   { icon: 'lock', title: 'Security & Backup', description: 'Bank and card numbers are encrypted at rest; back up or restore your data and delete your account from Settings.' },
   { icon: 'support_agent', title: 'Help Desk', description: 'Report issues, ask questions, or send suggestions — with AI-assisted answers for quick questions.' },
 ];
@@ -167,6 +174,20 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Can I track family finances?',
     answer: 'Yes — you can link expenses, investments and goals to family members and review the breakdown in your account.',
+  },
+  {
+    question: 'What can I track in Health & Wellness?',
+    answer: 'Track body measurements, blood pressure, heart rate, blood sugar, workouts, daily water/sleep/steps, medication schedules and dose logs, appointments, health goals, and lab report results. Habit Planner lets you create your own daily targets and mark completed days.',
+  },
+  {
+    question: 'Can I follow market news in the app?',
+    answer:
+      'Yes. Market News collects daily headlines on stocks, mutual funds, bonds, the economy, personal finance and gold from leading Indian business publishers, and refreshes through the day. Open any story to read it on the publisher\u2019s own site. It is included in every plan and is for information only — not investment advice.',
+  },
+  {
+    question: 'I am new to business accounting. Can I still use Business Operations?',
+    answer:
+      'Yes. Business Operations opens in Simple mode with plain-English labels, a step-by-step setup checklist and a summary of sales, profit and unpaid invoices. You can try a ready-made sample shop first and delete it whenever you like, then switch to Advanced mode when you want the full accounting tools.',
   },
   {
     question: 'Can I import financial data?',

@@ -24,6 +24,7 @@ const QUICK_LINKS = [
   { label: 'Tax Saving Planner', icon: 'savings', route: '/tax/planner' },
   { label: 'Documents', icon: 'description', route: '/tax/documents' },
   { label: 'Filing Workspace', icon: 'rocket_launch', route: '/tax/workspace' },
+  { label: 'File Your ITR', icon: 'assignment_turned_in', route: '/tax/itr-filing' },
 ];
 
 @Component({

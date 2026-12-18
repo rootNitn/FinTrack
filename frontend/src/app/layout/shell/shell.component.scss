@@ -2,6 +2,11 @@
 	height: 100dvh;
 }
 
+/* Material's drawer defaults to 360px and beats the Tailwind w-64 class, so the width is set through its own variable. */
+mat-sidenav {
+	--mat-sidenav-container-width: 16rem;
+}
+
 .native-shell-main {
 	padding-bottom: calc(5rem + env(safe-area-inset-bottom));
 }

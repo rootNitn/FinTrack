@@ -12,7 +12,7 @@
           matTooltip="Get AI-powered improvement recommendations"
           class="text-amber-600 dark:text-amber-400"
         >
-          <mat-icon>sparkles</mat-icon>
+          <mat-icon>auto_awesome</mat-icon>
           AI Improve
         </button>
       }
@@ -33,7 +33,7 @@
 </app-page-header>
 
 <div class="glass-card mb-6 flex flex-wrap items-end gap-2 p-4" [formGroup]="form">
-  <mat-form-field appearance="outline" class="w-56">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-56">
     <mat-label>Report Type</mat-label>
     <mat-select formControlName="type">
       @for (t of reportTypes; track t.value) {
@@ -43,7 +43,7 @@
   </mat-form-field>
 
   @if (form.controls.type.value === 'monthly') {
-    <mat-form-field appearance="outline" class="w-40">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-40">
       <mat-label>Month</mat-label>
       <mat-select formControlName="month">
         @for (m of months; track m.value) {
@@ -54,7 +54,7 @@
   }
 
   @if (form.controls.type.value === 'quarterly') {
-    <mat-form-field appearance="outline" class="w-48">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-48">
       <mat-label>Quarter</mat-label>
       <mat-select formControlName="quarter">
         @for (q of quarters; track q.value) {
@@ -65,7 +65,7 @@
   }
 
   @if (['monthly', 'quarterly', 'yearly', 'expense'].includes(form.controls.type.value)) {
-    <mat-form-field appearance="outline" class="w-32">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-32">
       <mat-label>Year</mat-label>
       <mat-select formControlName="year">
         @for (y of years; track y) {
@@ -75,7 +75,7 @@
     </mat-form-field>
   }
 
-  <button mat-flat-button color="primary" class="h-14" (click)="generate()" [disabled]="loading()">
+  <button mat-flat-button color="primary" class="!h-14 min-w-36" (click)="generate()" [disabled]="loading()">
     @if (loading()) {
       <mat-spinner diameter="20" />
     } @else {

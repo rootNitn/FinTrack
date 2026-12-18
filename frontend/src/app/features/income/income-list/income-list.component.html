@@ -74,6 +74,7 @@
     [rows]="incomes()"
     [loading]="loading()"
     [serverSide]="true"
+    [pageIndex]="pageIndex()"
     [totalCount]="totalCount()"
     [pageSize]="pageSize()"
     emptyTitle="No income recorded yet"
@@ -81,16 +82,17 @@
     emptyActionLabel="Add income"
     (emptyAction)="openCreateDialog()"
     (page)="onPage($event)"
+    (sortChange)="onSort($event)"
     (searchChange)="onSearch($event)"
   >
     <ng-template #rowActions let-row>
       @if (row.isRecurring) {
         <mat-icon class="!text-base text-black/40 dark:text-white/40" matTooltip="Recurring income">event_repeat</mat-icon>
       }
-      <button mat-icon-button (click)="openEditDialog(row)" matTooltip="Edit">
+      <button mat-icon-button (click)="openEditDialog(row)" aria-label="Edit income" matTooltip="Edit">
         <mat-icon>edit</mat-icon>
       </button>
-      <button mat-icon-button (click)="deleteIncome(row)" matTooltip="Delete">
+      <button mat-icon-button (click)="deleteIncome(row)" aria-label="Delete income" matTooltip="Delete">
         <mat-icon class="text-loss">delete</mat-icon>
       </button>
     </ng-template>

@@ -8,6 +8,7 @@ import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/materia
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Goal } from '../goals.model';
 import { GoalsService } from '../goals.service';
+import { toLocalDateKey } from '../../../shared/utils/date.util';
 
 export interface GoalContributeDialogData {
   goal: Goal;
@@ -38,7 +39,7 @@ export class GoalContributeDialogComponent {
 
   readonly form = this.fb.nonNullable.group({
     amount: [null as number | null, [Validators.required, Validators.min(1)]],
-    date: [new Date().toISOString().slice(0, 10), Validators.required],
+    date: [toLocalDateKey(), Validators.required],
     note: [''],
   });
 

@@ -86,18 +86,20 @@
     </mat-tab>
 
     <mat-tab label="Charts">
-      <div class="mt-4 flex flex-col gap-4">
-        <mat-button-toggle-group [value]="selectedRegimeTab()" (change)="selectedRegimeTab.set($event.value)">
-          <mat-button-toggle value="OLD">Old Regime</mat-button-toggle>
-          <mat-button-toggle value="NEW">New Regime</mat-button-toggle>
-        </mat-button-toggle-group>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <app-chart-card title="Income Distribution" [options]="incomeDistributionChart()" height="280px" />
-          <app-chart-card title="Deduction Distribution" [options]="deductionDistributionChart()" height="280px" />
-          <app-chart-card title="Old vs New Regime Tax" [options]="oldVsNewBarChart()" height="280px" />
-          <app-chart-card title="Tax Components (Old vs New)" [options]="stackedComponentsChart()" height="280px" />
+      <ng-template matTabContent>
+        <div class="mt-4 flex flex-col gap-4">
+          <mat-button-toggle-group [value]="selectedRegimeTab()" (change)="selectedRegimeTab.set($event.value)">
+            <mat-button-toggle value="OLD">Old Regime</mat-button-toggle>
+            <mat-button-toggle value="NEW">New Regime</mat-button-toggle>
+          </mat-button-toggle-group>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <app-chart-card title="Income Distribution" [options]="incomeDistributionChart()" height="280px" />
+            <app-chart-card title="Deduction Distribution" [options]="deductionDistributionChart()" height="280px" />
+            <app-chart-card title="Old vs New Regime Tax" [options]="oldVsNewBarChart()" height="280px" />
+            <app-chart-card title="Tax Components (Old vs New)" [options]="stackedComponentsChart()" height="280px" />
+          </div>
         </div>
-      </div>
+      </ng-template>
     </mat-tab>
 
     <mat-tab label="What-If Analysis">

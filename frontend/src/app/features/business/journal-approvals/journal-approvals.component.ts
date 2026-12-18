@@ -37,7 +37,7 @@ export class JournalApprovalsComponent {
       },
       error: (error) => {
         this.loading.set(false);
-        this.toast.error(error?.error?.error?.message ?? 'Could not load pending journals.');
+        this.toast.error(error?.error?.message ?? 'Could not load pending journals.');
       },
     });
   }
@@ -52,7 +52,7 @@ export class JournalApprovalsComponent {
         this.toast.success('Journal entry approved and posted.');
         this.load();
       },
-      error: (error) => this.toast.error(error?.error?.error?.message ?? 'Could not approve the journal entry.'),
+      error: (error) => this.toast.error(error?.error?.message ?? 'Could not approve the journal entry.'),
     });
   }
 
@@ -67,7 +67,7 @@ export class JournalApprovalsComponent {
         this.toast.success('Journal entry rejected.');
         this.load();
       },
-      error: (error) => this.toast.error(error?.error?.error?.message ?? 'Could not reject the journal entry.'),
+      error: (error) => this.toast.error(error?.error?.message ?? 'Could not reject the journal entry.'),
     });
   }
 

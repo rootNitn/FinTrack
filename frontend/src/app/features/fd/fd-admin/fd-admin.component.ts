@@ -124,9 +124,8 @@ export class FdAdminComponent implements OnInit {
         this.load();
         input.value = '';
       },
-      error: (err) => {
+      error: () => {
         this.importing.set(false);
-        this.toast.error(err?.error?.error?.message ?? 'Import failed.');
         input.value = '';
       },
     });

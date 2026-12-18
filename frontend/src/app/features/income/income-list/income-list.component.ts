@@ -21,7 +21,7 @@ import { IncomeFormComponent } from '../income-form/income-form.component';
 import { IncomeSourceFormComponent } from '../income-source-form/income-source-form.component';
 import { IncomeSourceManagerComponent } from '../income-source-manager/income-source-manager.component';
 import { formatCurrency } from '../../../shared/utils/currency.util';
-import { formatDate } from '../../../shared/utils/date.util';
+import { endOfLocalDay, formatDate } from '../../../shared/utils/date.util';
 import { downloadBlob } from '../../../shared/utils/file-download.util';
 import { BanksService } from '../../banks/banks.service';
 import { BankAccount } from '../../banks/banks.model';
@@ -68,6 +68,7 @@ export class IncomeListComponent {
   readonly incomes = signal<Income[]>([]);
   readonly totalCount = signal(0);
   readonly pageIndex = signal(0);
+  readonly sort = signal<{ active: string; direction: 'asc' | 'desc' | '' } | null>(null);
   readonly pageSize = signal(10);
   readonly fromDate = signal<Date | null>(null);
   readonly toDate = signal<Date | null>(null);
@@ -107,7 +108,7 @@ export class IncomeListComponent {
   private filterParams() {
     return {
       ...(this.fromDate() ? { from: this.fromDate()!.toISOString() } : {}),
-      ...(this.toDate() ? { to: this.toDate()!.toISOString() } : {}),
+      ...(this.toDate() ? { to: endOfLocalDay(this.toDate()!).toISOString() } : {}),
       ...(this.sourceFilter() ? { source: this.sourceFilter() as IncomeSource } : {}),
       ...(this.bankAccountFilter() ? { bankAccountId: this.bankAccountFilter() } : {}),
       ...(this.familyMemberFilter() ? { familyMemberId: this.familyMemberFilter() } : {}),
@@ -122,6 +123,7 @@ export class IncomeListComponent {
         page: this.pageIndex() + 1,
         limit: this.pageSize(),
         ...this.filterParams(),
+        ...(this.sort()?.direction ? { sortBy: this.sort()!.active, sortDir: this.sort()!.direction as 'asc' | 'desc' } : {}),
       })
       .subscribe({
         next: ({ data, meta }) => {
@@ -157,6 +159,12 @@ export class IncomeListComponent {
   onPage(event: PageEvent): void {
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
+    this.load();
+  }
+
+  onSort(event: { active: string; direction: 'asc' | 'desc' | '' }): void {
+    this.sort.set(event);
+    this.pageIndex.set(0);
     this.load();
   }
 

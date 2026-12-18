@@ -3,6 +3,7 @@
     <mat-sidenav
       #drawer
       [opened]="sidebarOpen()"
+      (openedChange)="sidebarOpen.set($event)"
       [mode]="isMobile() ? 'over' : 'side'"
       class="w-64 border-r border-black/10 bg-transparent dark:border-white/10"
     >
@@ -92,6 +93,8 @@
 }
 
 @defer (on idle) {
-  <app-ai-chat-widget />
+  @if (canUseAiChat()) {
+    <app-ai-chat-widget />
+  }
   <app-onboarding-tour />
 }

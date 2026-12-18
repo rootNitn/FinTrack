@@ -1,4 +1,30 @@
-import { addMonthsClamped, addRecurrenceInterval, nextMonthlyOccurrence } from "./recurrence.util";
+import { addMonthsClamped, addRecurrenceInterval, nextAnchoredOccurrence, nextMonthlyOccurrence } from "./recurrence.util";
+
+describe("nextAnchoredOccurrence", () => {
+  it("recovers the original day-of-month after a short month instead of drifting", () => {
+    const anchor = new Date(2026, 0, 31);
+    const feb = nextAnchoredOccurrence(anchor, anchor, "MONTHLY");
+    expect([feb.getMonth(), feb.getDate()]).toEqual([1, 28]);
+    const mar = nextAnchoredOccurrence(anchor, feb, "MONTHLY");
+    expect([mar.getMonth(), mar.getDate()]).toEqual([2, 31]);
+    const apr = nextAnchoredOccurrence(anchor, mar, "MONTHLY");
+    expect([apr.getMonth(), apr.getDate()]).toEqual([3, 30]);
+  });
+
+  it("keeps a Feb 29 yearly schedule on Feb 29 in leap years", () => {
+    const anchor = new Date(2024, 1, 29);
+    const y1 = nextAnchoredOccurrence(anchor, anchor, "YEARLY");
+    expect([y1.getFullYear(), y1.getMonth(), y1.getDate()]).toEqual([2025, 1, 28]);
+    let current = y1;
+    for (let i = 0; i < 3; i++) current = nextAnchoredOccurrence(anchor, current, "YEARLY");
+    expect([current.getFullYear(), current.getMonth(), current.getDate()]).toEqual([2028, 1, 29]);
+  });
+
+  it("steps weekly schedules by 7 days", () => {
+    const next = nextAnchoredOccurrence(new Date(2026, 0, 1), new Date(2026, 0, 8), "WEEKLY");
+    expect(next.getDate()).toBe(15);
+  });
+});
 
 describe("addMonthsClamped", () => {
   it("clamps Jan 31 + 1 month to Feb 28 (non-leap year)", () => {

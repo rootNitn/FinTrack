@@ -37,6 +37,8 @@ export class GoalHistoryDialogComponent {
       next: (contributions) => this.contributions.set(contributions),
       error: () => {
         this.error.set('Unable to load contribution history.');
+        // `complete` never fires after an error, so without this the dialog spun forever.
+        this.loading.set(false);
       },
       complete: () => this.loading.set(false),
     });

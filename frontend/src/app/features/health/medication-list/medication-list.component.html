@@ -19,13 +19,13 @@
   (emptyAction)="openCreateDialog()"
 >
   <ng-template #rowActions let-row>
-    <button mat-icon-button (click)="markTaken(row)" matTooltip="Mark taken now">
+    <button mat-icon-button (click)="markTaken(row)" aria-label="Mark medication taken now" matTooltip="Mark taken now">
       <mat-icon class="text-gain">check_circle</mat-icon>
     </button>
-    <button mat-icon-button (click)="openEditDialog(row)" matTooltip="Edit">
+    <button mat-icon-button (click)="openEditDialog(row)" aria-label="Edit medication" matTooltip="Edit">
       <mat-icon>edit</mat-icon>
     </button>
-    <button mat-icon-button (click)="remove(row)" matTooltip="Delete">
+    <button mat-icon-button (click)="remove(row)" aria-label="Delete medication" matTooltip="Delete">
       <mat-icon class="text-loss">delete</mat-icon>
     </button>
   </ng-template>

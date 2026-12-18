@@ -89,11 +89,13 @@
     [loading]="loading()"
     [searchValue]="searchTerm()"
     [serverSide]="true"
+    [pageIndex]="pageIndex()"
     [totalCount]="totalCount()"
     [pageSize]="pageSize()"
     emptyTitle="No transactions yet"
     emptyMessage="Your investment, income, and expense activity will show up here."
     (page)="onPage($event)"
+    (sortChange)="onSort($event)"
     (searchChange)="onSearch($event)"
   >
     <ng-template #rowActions let-txn>

@@ -1,17 +1,19 @@
 import { Prisma, RecurrenceInterval } from "@prisma/client";
 import { Request } from "express";
 import fs from "fs";
-import path from "path";
 import ExcelJS from "exceljs";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../utils/app-error";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
 import { adjustBankAccountBalance } from "../../utils/bank-account-balance.util";
-import { addRecurrenceInterval } from "../../utils/recurrence.util";
+import { assertOwnedBankAccount, assertOwnedFamilyMember } from "../../utils/ownership.util";
+import { addRecurrenceInterval, resolveNextRecurrenceOnUpdate } from "../../utils/recurrence.util";
 import { dayRange } from "../../utils/duplicate-detection.util";
 import { CreateExpenseInput, UpdateExpenseInput } from "./expenses.dto";
 import { extractText } from "../documents/parsers/text-extractor.service";
 import { parseReceiptText, ReceiptScanResult } from "./receipt-parser.util";
+import { resolveReceiptFile } from "./receipt-path.util";
+import { dateRangeFilter } from "../../utils/query-params";
 
 function serializeExpense<T extends Record<string, unknown>>(expense: T) {
   const splits = (expense as { splits?: { amount: Prisma.Decimal }[] }).splits;
@@ -55,7 +57,7 @@ function buildExpenseWhere(userId: string, req: Request): Prisma.ExpenseWhereInp
     userId,
     ...(category ? { category: category as never } : {}),
     ...(familyMemberId ? { familyMemberId } : {}),
-    ...(from || to ? { date: { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lte: new Date(to) } : {}) } } : {}),
+    ...(dateRangeFilter(from, to) ? { date: dateRangeFilter(from, to) } : {}),
     ...(search ? { description: { contains: search, mode: "insensitive" } } : {}),
   };
 }
@@ -87,6 +89,9 @@ export const expensesService = {
 
   async create(userId: string, input: CreateExpenseInput) {
     const { splits, force, ...expenseFields } = input;
+
+    await assertOwnedBankAccount(userId, expenseFields.bankAccountId);
+    await assertOwnedFamilyMember(userId, expenseFields.familyMemberId);
 
     if (!force) {
       const { gte, lt } = dayRange(expenseFields.date);
@@ -150,11 +155,9 @@ export const expensesService = {
     if (!existing) throw AppError.notFound("Expense not found");
 
     const { splits, ...expenseFields } = input;
-    const effectiveDate = expenseFields.date ?? existing.date;
-    const effectiveInterval = expenseFields.recurrenceInterval ?? existing.recurrenceInterval;
-    const effectiveIsRecurring = expenseFields.isRecurring ?? existing.isRecurring;
-    const nextRecurrenceDate =
-      effectiveIsRecurring && effectiveInterval ? addRecurrenceInterval(effectiveDate, effectiveInterval) : null;
+    await assertOwnedBankAccount(userId, expenseFields.bankAccountId);
+    await assertOwnedFamilyMember(userId, expenseFields.familyMemberId);
+    const nextRecurrenceDate = resolveNextRecurrenceOnUpdate(existing, expenseFields);
 
     const updated = await prisma.$transaction(async (tx) => {
       const result = await tx.expense.update({
@@ -200,8 +203,8 @@ export const expensesService = {
     const existing = await prisma.expense.findFirst({ where: { id, userId } });
     if (!existing) throw AppError.notFound("Expense not found");
     if (existing.receiptUrl) {
-      const filePath = path.join(__dirname, "../../../", existing.receiptUrl.replace(/^\//, ""));
-      fs.promises.unlink(filePath).catch(() => undefined);
+      const filePath = resolveReceiptFile(existing.receiptUrl);
+      if (filePath) fs.promises.unlink(filePath).catch(() => undefined);
     }
     await prisma.$transaction(async (tx) => {
       // Deleting the expense reverses its effect on the linked bank account's balance.

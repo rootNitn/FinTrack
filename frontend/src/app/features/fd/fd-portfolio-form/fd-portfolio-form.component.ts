@@ -125,7 +125,7 @@ export class FdPortfolioFormComponent implements OnInit {
       },
       error: (err) => {
         this.submitting.set(false);
-        this.errorMessage.set(err?.error?.error?.message ?? 'Failed to save FD entry.');
+        this.errorMessage.set(err?.error?.message ?? 'Failed to save FD entry.');
       },
     });
   }

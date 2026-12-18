@@ -67,7 +67,7 @@
                   <span class="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{{ item.familyMemberName }}</span>
                 }
               </span>
-              <button mat-icon-button class="!h-6 !w-6 !leading-6" (click)="openBudgetDialog(item)" matTooltip="Edit budget">
+              <button mat-icon-button class="!h-6 !w-6 !leading-6" (click)="openBudgetDialog(item)" aria-label="Edit budget" matTooltip="Edit budget">
                 <mat-icon class="!text-base">edit</mat-icon>
               </button>
               <span [class.text-loss]="item.percentUsed >= 100">
@@ -101,6 +101,7 @@
     [rows]="expenses()"
     [loading]="loading()"
     [serverSide]="true"
+    [pageIndex]="pageIndex()"
     [totalCount]="totalCount()"
     [pageSize]="pageSize()"
     emptyTitle="No expenses yet"
@@ -108,6 +109,8 @@
     emptyActionLabel="Add expense"
     (emptyAction)="openCreateDialog()"
     (page)="onPage($event)"
+    (sortChange)="onSort($event)"
+    (searchChange)="onSearch($event)"
   >
     <ng-template #rowActions let-row>
       @if (row.isRecurring) {
@@ -121,10 +124,10 @@
           <mat-icon class="!text-base text-black/40 dark:text-white/40">attachment</mat-icon>
         </a>
       }
-      <button mat-icon-button (click)="openEditDialog(row)" matTooltip="Edit">
+      <button mat-icon-button (click)="openEditDialog(row)" aria-label="Edit expense" matTooltip="Edit">
         <mat-icon>edit</mat-icon>
       </button>
-      <button mat-icon-button (click)="deleteExpense(row)" matTooltip="Delete">
+      <button mat-icon-button (click)="deleteExpense(row)" aria-label="Delete expense" matTooltip="Delete">
         <mat-icon class="text-loss">delete</mat-icon>
       </button>
     </ng-template>

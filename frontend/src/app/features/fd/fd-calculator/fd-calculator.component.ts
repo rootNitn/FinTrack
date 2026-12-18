@@ -142,9 +142,8 @@ export class FdCalculatorComponent implements OnInit {
           this.result.set(result);
           this.calculating.set(false);
         },
-        error: (err) => {
+        error: () => {
           this.calculating.set(false);
-          this.toast.error(err?.error?.error?.message ?? 'Could not calculate FD.');
         },
       });
   }

@@ -72,6 +72,27 @@ html.dark .glass-card {
   border-color: rgba(255, 255, 255, 0.08);
 }
 
+/* Material's dialog default is max-width 80vw, which leaves a 390px phone with ~310px of usable form. */
+.cdk-overlay-pane.mat-mdc-dialog-panel { max-width: 95vw !important; }
+
+/* Toast variants (see ToastService) — success/error/info previously had no styling, so errors and
+   confirmations looked identical. */
+.toast-success {
+  --mdc-snackbar-container-color: #15803d;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
+}
+.toast-error {
+  --mdc-snackbar-container-color: #b91c1c;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
+}
+.toast-info {
+  --mdc-snackbar-container-color: #1d4ed8;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
+}
+
 /* Keeps the current onboarding control above the dimmed layer and makes it easy to spot. */
 [data-tour-target].onboarding-tour-target {
   position: relative;

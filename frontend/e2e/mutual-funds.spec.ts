@@ -1,7 +1,18 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { loginAsDemo } from './helpers/auth';
+import { MUTUAL_FUND_RATING_LABELS, type MutualFundHolding } from '../src/app/features/mutual-funds/mutual-funds.model';
 
 const DASHBOARD_API = '**/api/v1/mutual-funds/dashboard';
+
+async function openDashboard(page: Page) {
+  const [response] = await Promise.all([
+    page.waitForResponse(DASHBOARD_API),
+    page.goto('/mutual-funds', { waitUntil: 'domcontentloaded' }),
+  ]);
+  expect(response.ok()).toBe(true);
+  await expect(page.getByTestId('mf-total-invested')).toBeVisible();
+  return response;
+}
 
 function parseCurrency(text: string): number {
   return Number(text.replace(/[^\d.-]/g, '')) || 0;
@@ -13,9 +24,7 @@ test.describe('Mutual Funds dashboard', () => {
   });
 
   test('page loads and shows summary + holdings', async ({ page }) => {
-    const responsePromise = page.waitForResponse(DASHBOARD_API);
-    await page.goto('/mutual-funds');
-    await responsePromise;
+    await openDashboard(page);
 
     await expect(page.getByRole('heading', { name: 'Mutual Funds' })).toBeVisible();
     await expect(page.getByTestId('mf-total-invested')).toBeVisible();
@@ -25,41 +34,43 @@ test.describe('Mutual Funds dashboard', () => {
   });
 
   test('filters by rating and category narrow the holdings table', async ({ page }) => {
-    await page.goto('/mutual-funds');
-    await page.waitForResponse(DASHBOARD_API);
-
-    const initialRows = await page.getByTestId('mf-fund-row').count();
-    expect(initialRows).toBeGreaterThan(0);
+    const response = await openDashboard(page);
+    const funds: MutualFundHolding[] = (await response.json()).data.funds;
+    const rows = page.getByTestId('mf-fund-row');
+    await expect(rows).toHaveCount(funds.length);
 
     // Apply a rating filter and confirm every remaining row matches it.
+    const rating = funds.find((fund) => fund.rating !== null)?.rating;
+    if (!rating) throw new Error('The test portfolio needs at least one rated holding');
+    const ratingLabel = MUTUAL_FUND_RATING_LABELS[rating];
     await page.getByTestId('mf-rating-filter').click();
-    await page.getByRole('option', { name: 'Average' }).click();
-    const ratingFilteredRows = page.getByTestId('mf-fund-row');
-    const ratingCount = await ratingFilteredRows.count();
+    await page.getByRole('option', { name: ratingLabel, exact: true }).click();
+    const ratingCount = funds.filter((fund) => fund.rating === rating).length;
+    await expect(rows).toHaveCount(ratingCount);
     for (let i = 0; i < ratingCount; i++) {
-      await expect(ratingFilteredRows.nth(i)).toContainText('Average');
+      await expect(rows.nth(i)).toContainText(ratingLabel);
     }
 
     // Reset, then apply a category filter and confirm every row matches it.
     await page.getByTestId('mf-rating-filter').click();
     await page.getByRole('option', { name: 'All ratings' }).click();
+    await expect(rows).toHaveCount(funds.length);
 
     await page.getByTestId('mf-category-filter').click();
     const firstCategoryOption = page.getByRole('option').nth(1);
     const categoryName = (await firstCategoryOption.textContent())?.trim();
     await firstCategoryOption.click();
 
-    const categoryFilteredRows = page.getByTestId('mf-fund-row');
-    const categoryCount = await categoryFilteredRows.count();
+    const categoryCount = funds.filter((fund) => fund.categoryLabel === categoryName).length;
     expect(categoryCount).toBeGreaterThan(0);
+    await expect(rows).toHaveCount(categoryCount);
     for (let i = 0; i < categoryCount; i++) {
-      await expect(categoryFilteredRows.nth(i)).toContainText(categoryName!);
+      await expect(rows.nth(i)).toContainText(categoryName!);
     }
   });
 
   test('search narrows the holdings table by fund name', async ({ page }) => {
-    await page.goto('/mutual-funds');
-    const response = await page.waitForResponse(DASHBOARD_API);
+    const response = await openDashboard(page);
     const body = await response.json();
     const firstFundName: string = body.data.funds[0].name;
     const searchWord = firstFundName.split(' ')[0];
@@ -79,8 +90,7 @@ test.describe('Mutual Funds dashboard', () => {
   });
 
   test('summary totals match the sum of individual fund holdings from the API', async ({ page }) => {
-    await page.goto('/mutual-funds');
-    const response = await page.waitForResponse(DASHBOARD_API);
+    const response = await openDashboard(page);
     const body = await response.json();
     const funds: Array<{ investedAmount: number; currentValue: number }> = body.data.funds;
 
@@ -95,8 +105,7 @@ test.describe('Mutual Funds dashboard', () => {
   });
 
   test('XIRR is displayed for every fund row that has one in the API response', async ({ page }) => {
-    await page.goto('/mutual-funds');
-    const response = await page.waitForResponse(DASHBOARD_API);
+    const response = await openDashboard(page);
     const body = await response.json();
     const funds: Array<{ xirrPercent: number | null }> = body.data.funds;
 
@@ -115,8 +124,7 @@ test.describe('Mutual Funds dashboard', () => {
   });
 
   test('category breakdown table totals match the sum of holdings in that category', async ({ page }) => {
-    await page.goto('/mutual-funds');
-    const response = await page.waitForResponse(DASHBOARD_API);
+    const response = await openDashboard(page);
     const body = await response.json();
     const funds: Array<{ categoryLabel: string; investedAmount: number; currentValue: number }> = body.data.funds;
 
@@ -137,8 +145,8 @@ test.describe('Mutual Funds dashboard', () => {
     }
   });
 
-  test('empty state renders when the user has no mutual fund holdings', async ({ page }) => {
-    await page.route(DASHBOARD_API, (route) =>
+  test('empty state renders when the user has no mutual fund holdings', async ({ context, page }) => {
+    await context.route(DASHBOARD_API, (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -165,21 +173,27 @@ test.describe('Mutual Funds dashboard', () => {
       })
     );
 
-    await page.goto('/mutual-funds');
+    await page.goto('/mutual-funds', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('mf-empty-state')).toBeVisible();
     await expect(page.getByText('No mutual fund holdings yet')).toBeVisible();
   });
 
-  test('shows an error toast when the dashboard API call fails', async ({ page }) => {
-    await page.route(DASHBOARD_API, (route) =>
+  test('shows a load error and retries when the dashboard API call fails', async ({ context, page }) => {
+    await context.route(DASHBOARD_API, (route) =>
       route.fulfill({
         status: 500,
         contentType: 'application/json',
         body: JSON.stringify({ success: false, message: 'Internal server error' }),
-      })
+      }),
+      { times: 1 },
     );
 
-    await page.goto('/mutual-funds');
-    await expect(page.getByText(/failed to load mutual funds dashboard/i)).toBeVisible();
+    await page.goto('/mutual-funds', { waitUntil: 'domcontentloaded' });
+    const error = page.getByTestId('mf-load-error');
+    await expect(error.getByRole('alert')).toBeVisible();
+    await expect(page.getByTestId('mf-empty-state')).toHaveCount(0);
+    await error.getByRole('button', { name: 'Retry' }).click();
+    await expect(page.getByTestId('mf-total-invested')).toBeVisible();
+    await expect(error).toHaveCount(0);
   });
 });

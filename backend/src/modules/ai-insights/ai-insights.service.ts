@@ -1,3 +1,4 @@
+import { InvestmentStatus } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { GROWTH_CATEGORIES, SAFE_CATEGORIES, AI_INSIGHTS_THRESHOLDS, InsightSeverity } from "./ai-insights.constants";
 import { round2, buildMonthBuckets, monthsBetween, percentChange, average, standardDeviation } from "./ai-insights.util";
@@ -160,7 +161,7 @@ export const aiInsightsService = {
     const [expenses, incomes, investments, goals, bankAccounts, budgets, liveCagrRates, netWorthSummary] = await Promise.all([
       prisma.expense.findMany({ where: { userId, date: { gte: earliest } } }),
       prisma.income.findMany({ where: { userId, date: { gte: earliest } } }),
-      prisma.investment.findMany({ where: { userId } }),
+      prisma.investment.findMany({ where: { userId, status: InvestmentStatus.ACTIVE } }),
       prisma.goal.findMany({ where: { userId } }),
       prisma.bankAccount.findMany({ where: { userId } }),
       prisma.budget.findMany({ where: { userId, month: buckets[buckets.length - 1].month, year: buckets[buckets.length - 1].year } }),
@@ -398,7 +399,7 @@ function buildInvestmentSuggestions(
     }
 
     const nifty50 = liveCagrRates.NIFTY_50_INDEX_FUND;
-    if (nifty50 && safePercent > 60) {
+    if (nifty50 && !nifty50.isStale && safePercent > 60) {
       suggestions.push({
         title: "Live market comparison",
         message: `The Nifty 50 index has delivered a live trailing ${nifty50.years.toFixed(1)}-year CAGR of ${round2(nifty50.percent)}%. With ${safePercent}% of your portfolio in capital-safe instruments, it may be worth comparing this against your current returns for any long-horizon goals.`,

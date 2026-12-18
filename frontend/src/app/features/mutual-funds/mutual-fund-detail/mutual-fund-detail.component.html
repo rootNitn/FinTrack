@@ -8,19 +8,24 @@
   </a>
 </app-page-header>
 
+@let f = fund();
 @if (loading()) {
   <div class="space-y-4">
     <app-skeleton-loader height="8rem" />
     <app-skeleton-loader height="16rem" />
   </div>
-} @else if (notFound() || !fund()) {
+} @else if (loadFailed()) {
+  <div class="glass-card space-y-3 p-4">
+    <p role="alert">Couldn’t load this mutual fund holding.</p>
+    <button mat-stroked-button type="button" (click)="load()">Retry</button>
+  </div>
+} @else if (notFound()) {
   <app-empty-state
     icon="donut_small"
     title="Fund not found"
     message="This mutual fund holding couldn't be found — it may have been sold or removed."
   />
-} @else {
-  @let f = fund()!;
+} @else if (f) {
 
   <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <div class="glass-card p-4">
@@ -46,7 +51,10 @@
   <section class="glass-card mb-6 flex flex-wrap items-center gap-4 p-4 text-sm">
     <div>
       <span class="text-black/50 dark:text-white/50">Benchmark ({{ f.benchmarkLabel ?? 'n/a' }}):</span>
-      <span class="ml-1 font-medium">{{ f.benchmarkPercent !== null ? formatPercent(f.benchmarkPercent) : '—' }}</span>
+      <span class="ml-1 font-medium">{{ f.benchmarkPercent !== null ? formatPercent(f.benchmarkPercent) : 'Unavailable' }}</span>
+      @if (f.benchmarkIsStale) {
+        <span class="ml-1">Stale · {{ formatDate(f.benchmarkAsOf ?? null) }}</span>
+      }
     </div>
     <div>
       <span class="text-black/50 dark:text-white/50">Rating:</span>

@@ -18,6 +18,9 @@
       <mat-label>Deposit Amount</mat-label>
       <input matInput type="number" formControlName="principal" min="1" />
       <span matTextPrefix>₹&nbsp;</span>
+      @if (form.controls.principal.invalid) {
+        <mat-error>Enter an amount of 1 or more</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
@@ -43,6 +46,9 @@
         <mat-label>Interest Rate (% p.a.)</mat-label>
         <input matInput type="number" formControlName="interestRate" step="0.05" min="0.1" max="20" />
         <span matTextSuffix>%</span>
+        @if (form.controls.interestRate.invalid) {
+          <mat-error>Enter a rate from 0.1 to 20</mat-error>
+        }
       </mat-form-field>
     }
 
@@ -59,6 +65,9 @@
       <mat-form-field appearance="outline" class="flex-1">
         <mat-label>Tenure</mat-label>
         <input matInput type="number" formControlName="tenureValue" min="1" />
+        @if (form.controls.tenureValue.invalid) {
+          <mat-error>Enter 1 or more</mat-error>
+        }
       </mat-form-field>
       <mat-form-field appearance="outline" class="flex-1">
         <mat-label>Unit</mat-label>

@@ -21,7 +21,7 @@ import { BanksService } from '../../banks/banks.service';
 import { BankAccount } from '../../banks/banks.model';
 import { FamilyMembersService } from '../../family-members/family-members.service';
 import { FamilyMember } from '../../family-members/family-members.model';
-import { formatDate } from '../../../shared/utils/date.util';
+import { endOfLocalDay, formatDate } from '../../../shared/utils/date.util';
 import { downloadBlob } from '../../../shared/utils/file-download.util';
 import { ToastService } from '../../../core/services/toast.service';
 import { ExpensesService } from '../../expenses/expenses.service';
@@ -119,6 +119,7 @@ export class TransactionListComponent {
   readonly transactions = signal<Transaction[]>([]);
   readonly totalCount = signal(0);
   readonly pageIndex = signal(0);
+  readonly sort = signal<{ active: string; direction: 'asc' | 'desc' | '' } | null>(null);
   readonly pageSize = signal(10);
   readonly typeFilter = signal<TransactionType | ''>('');
   readonly bankAccountFilter = signal('');
@@ -171,7 +172,7 @@ export class TransactionListComponent {
   private filterParams() {
     return {
       ...(this.fromDate() ? { from: this.fromDate()!.toISOString() } : {}),
-      ...(this.toDate() ? { to: this.toDate()!.toISOString() } : {}),
+      ...(this.toDate() ? { to: endOfLocalDay(this.toDate()!).toISOString() } : {}),
       ...(this.bankAccountFilter() ? { bankAccountId: this.bankAccountFilter() } : {}),
       ...(this.categoryFilter() ? { category: this.categoryFilter() } : {}),
       ...(this.familyMemberFilter() ? { familyMemberId: this.familyMemberFilter() } : {}),
@@ -187,6 +188,7 @@ export class TransactionListComponent {
         limit: this.pageSize(),
         ...(this.typeFilter() ? { type: this.typeFilter() as TransactionType } : {}),
         ...this.filterParams(),
+        ...(this.sort()?.direction ? { sortBy: this.sort()!.active, sortDir: this.sort()!.direction as 'asc' | 'desc' } : {}),
       })
       .subscribe({
         next: ({ data, meta }) => {
@@ -277,6 +279,12 @@ export class TransactionListComponent {
   onPage(event: PageEvent): void {
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
+    this.load();
+  }
+
+  onSort(event: { active: string; direction: 'asc' | 'desc' | '' }): void {
+    this.sort.set(event);
+    this.pageIndex.set(0);
     this.load();
   }
 

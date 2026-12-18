@@ -1,5 +1,5 @@
 jest.mock("./health-connect.prisma", () => ({ healthSyncPrisma: {
-  $transaction: jest.fn(), healthConnection: { findFirst: jest.fn(), findUnique: jest.fn() },
+  $transaction: jest.fn(), healthConnection: { findFirst: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
   healthDailySummary: { findMany: jest.fn().mockResolvedValue([]) },
   healthImportedRecord: { findMany: jest.fn().mockResolvedValue([]) },
 } }));
@@ -87,6 +87,11 @@ describe("Health Connect synchronization boundaries", () => {
     expect(response.status).toBe(503);
     expect(response.text).not.toContain("sensitive");
     expect(response.text).not.toContain("stack");
+  });
+  test("disconnecting clears a stale sync error so it is not shown for an inactive phone", async () => {
+    (prisma.healthConnection.findFirst as jest.Mock).mockResolvedValue({ id: connectionId, userId: "user-a" });
+    await healthConnectService.disconnect("user-a", connectionId);
+    expect((prisma.healthConnection.update as jest.Mock).mock.calls[0][0].data).toMatchObject({ status: "DISCONNECTED", errorCode: null });
   });
   test("canonical daily summary responses are not cached", async () => {
     (prisma.healthConnection.findUnique as jest.Mock).mockResolvedValue(null);

@@ -1,5 +1,6 @@
 import { prisma } from "../../config/prisma";
 import { env } from "../../config/env";
+import { logger } from "../../config/logger";
 import { AppError } from "../../utils/app-error";
 import {
   HealthAiImproveRequest,
@@ -143,7 +144,7 @@ export class HealthAiImproveService {
     if (dailyLogs.length > 0) {
       context += "=== Daily Wellness (Last 7 days) ===\n";
       dailyLogs.forEach((log: any) => {
-        context += `- ${log.date.toLocaleDateString()}: ${log.waterIntakeLiters}L water, ${log.sleepHours}h sleep, ${log.steps} steps\n`;
+        context += `- ${log.date.toLocaleDateString()}: ${log.waterIntakeMl ?? "unknown"} ml water, ${log.sleepHours ?? "unknown"}h sleep, ${log.steps ?? "unknown"} steps\n`;
       });
       context += "\n";
     }
@@ -155,7 +156,8 @@ export class HealthAiImproveService {
     if (medications.length > 0) {
       context += "=== Active Medications ===\n";
       medications.forEach((m: any) => {
-        context += `- ${m.name}: ${m.dosage} (${m.schedule?.join(", ") || "unknown schedule"})\n`;
+        const times = Array.isArray(m.scheduleTimes) ? m.scheduleTimes.join(", ") : "";
+        context += `- ${m.name}: ${m.dosage ?? "dose not specified"} (${times || "unknown schedule"})\n`;
       });
       context += "\n";
     }
@@ -167,22 +169,25 @@ export class HealthAiImproveService {
     if (healthGoals.length > 0) {
       context += "=== Health Goals ===\n";
       healthGoals.forEach((g: any) => {
-        context += `- ${g.name}: Target ${g.targetValue}, Current ${g.currentValue} (${Math.round((Math.min(g.currentValue, g.targetValue) / Math.max(g.currentValue, g.targetValue)) * 100)}% progress)\n`;
+        const target = Number(g.targetValue);
+        const current = Number(g.currentValue);
+        const progress = Math.max(target, current) > 0 ? Math.round((Math.min(current, target) / Math.max(current, target)) * 100) : 0;
+        context += `- ${g.type}: Target ${target}, Current ${current} (${progress}% progress)\n`;
       });
       context += "\n";
     }
 
-    // Fetch latest health report if specified
+    // Fetch latest health report if specified — scoped to the caller, never any other user's report.
     if (reportId) {
-      const healthReport = await prisma.healthReportDocument.findUnique({
-        where: { id: reportId },
+      const healthReport = await prisma.healthReportDocument.findFirst({
+        where: { id: reportId, userId },
         include: { results: true },
       });
       if (healthReport) {
         context += "=== Latest Health Report ===\n";
         context += `Report Date: ${healthReport.reportDate.toLocaleDateString()}\n`;
         healthReport.results.forEach((r: any) => {
-          context += `- ${r.testName}: ${r.value} ${r.unit} (${r.status})\n`;
+          context += `- ${r.testName}: ${r.value} ${r.unit ?? ""} (${r.flag})\n`;
         });
       }
     }
@@ -249,23 +254,32 @@ Please ${focusAreaText} while creating a practical wellness plan based on the pr
       throw AppError.internal("Groq API key not configured");
     }
 
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.GROQ_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: env.GROQ_MODEL,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-        response_format: { type: "json_object" },
-        temperature: 0.7,
-        max_tokens: 4000,
-      }),
-    });
+    let response: Response;
+    try {
+      response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.GROQ_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: env.GROQ_MODEL,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+          response_format: { type: "json_object" },
+          temperature: 0.7,
+          max_tokens: 4000,
+        }),
+      });
+    } catch (err) {
+      // Node's fetch only says "fetch failed"; the real reason (DNS, TLS inspection by a corporate
+      // proxy, timeout...) is in `cause`, so log it and return something the user can act on.
+      const cause = (err as { cause?: { code?: string; message?: string } }).cause;
+      logger.error({ err, causeCode: cause?.code }, "Groq API request failed (health AI improve)");
+      throw new AppError("Could not reach the AI service. Please try again in a moment.", 502);
+    }
 
     if (!response.ok) {
       const errorBody = await response.text().catch(() => "");

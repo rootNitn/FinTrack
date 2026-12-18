@@ -5,6 +5,9 @@ const adb = 'C:/Users/verma/AppData/Local/Android/Sdk/platform-tools/adb.exe';
 const serial = 'emulator-5554';
 const debugUrl = 'http://127.0.0.1:9222';
 const apk = 'C:/Users/verma/Documents/my project/frontend/android/app/build/outputs/apk/debug/app-debug.apk';
+// The store id (`applicationId`) differs from the code package, so `am start` needs the full activity class name.
+const APP_ID = 'com.lifetrack.health';
+const MAIN_ACTIVITY = `${APP_ID}/com.lifetrack.app.spike.MainActivity`;
 
 function adbRun(args) {
   return execFileSync(adb, ['-s', serial, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -23,11 +26,11 @@ async function connectWebView() {
 
 async function main() {
   adbRun(['install', '-r', apk]);
-  adbRun(['shell', 'am', 'force-stop', 'com.lifetrack.app.spike']);
-  adbRun(['shell', 'am', 'start', '-n', 'com.lifetrack.app.spike/.MainActivity']);
+  adbRun(['shell', 'am', 'force-stop', APP_ID]);
+  adbRun(['shell', 'am', 'start', '-n', MAIN_ACTIVITY]);
   let pid = '';
   for (let attempt = 0; attempt < 30 && !pid; attempt++) {
-    try { pid = adbRun(['shell', 'pidof', 'com.lifetrack.app.spike']); } catch {}
+    try { pid = adbRun(['shell', 'pidof', APP_ID]); } catch {}
     if (!pid) await new Promise(r => setTimeout(r, 1000));
   }
   adbRun(['forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`]);

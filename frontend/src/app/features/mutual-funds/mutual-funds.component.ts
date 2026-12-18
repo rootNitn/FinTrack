@@ -56,6 +56,7 @@ export class MutualFundsComponent implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly loading = signal(true);
+  readonly loadFailed = signal(false);
   readonly refreshing = signal(false);
   readonly dashboard = signal<MutualFundDashboard | null>(null);
 
@@ -124,6 +125,7 @@ export class MutualFundsComponent implements OnInit {
   }
 
   load(): void {
+    this.loadFailed.set(false);
     this.loading.set(true);
     this.mutualFundsService.getDashboard().subscribe({
       next: (result) => {
@@ -131,8 +133,8 @@ export class MutualFundsComponent implements OnInit {
         this.loading.set(false);
       },
       error: () => {
+        this.loadFailed.set(true);
         this.loading.set(false);
-        this.toast.error('Failed to load Mutual Funds dashboard.');
       },
     });
   }

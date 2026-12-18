@@ -9,11 +9,17 @@
     <mat-form-field appearance="outline" class="w-full">
       <mat-label>Month (1-12)</mat-label>
       <input matInput type="number" formControlName="month" />
+      @if (form.controls.month.invalid) {
+        <mat-error>Enter a month from 1 to 12</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-full">
       <mat-label>Year</mat-label>
       <input matInput type="number" formControlName="year" />
+      @if (form.controls.year.invalid) {
+        <mat-error>Enter a year from 2000</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-full">
@@ -54,11 +60,17 @@
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>Reward Points Earned</mat-label>
         <input matInput type="number" formControlName="rewardPointsEarned" />
+        @if (form.controls.rewardPointsEarned.invalid) {
+          <mat-error>Enter 0 or more</mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>Cashback Earned</mat-label>
         <input matInput type="number" formControlName="cashbackEarned" />
+        @if (form.controls.cashbackEarned.invalid) {
+          <mat-error>Enter 0 or more</mat-error>
+        }
       </mat-form-field>
     }
   </mat-dialog-content>

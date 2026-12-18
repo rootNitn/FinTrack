@@ -31,7 +31,7 @@
   emptyMessage="No support tickets match the current filters."
 >
   <ng-template #rowActions let-row>
-    <button mat-icon-button (click)="respond(row)" matTooltip="View / respond">
+    <button mat-icon-button (click)="respond(row)" aria-label="View or respond to ticket" matTooltip="View / respond">
       <mat-icon>reply</mat-icon>
     </button>
   </ng-template>

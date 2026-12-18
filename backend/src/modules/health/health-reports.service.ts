@@ -81,7 +81,7 @@ export const healthReportsService = {
 
     const patientInfo = extractPatientInfo(rawText);
 
-    let parsed = parseLabReportText(rawText);
+    let parsed = parseLabReportText(rawText, patientInfo);
     let usedAiFallback = false;
     if (parsed.length === 0 && env.GROQ_API_KEY) {
       // Regex heuristics found nothing (e.g. an unfamiliar layout) — fall back to an AI-assisted

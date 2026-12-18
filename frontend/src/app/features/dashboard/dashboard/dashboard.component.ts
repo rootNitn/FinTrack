@@ -11,6 +11,7 @@ import type { EChartsCoreOption } from 'echarts/core';
 import { KpiCardComponent } from '../../../shared/components/kpi-card/kpi-card.component';
 import { ChartCardComponent } from '../../../shared/components/chart-card/chart-card.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { BackgroundStatusComponent } from '../../../shared/components/background-status/background-status.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -120,6 +121,7 @@ const MOTIVATIONAL_QUOTES = [
     KpiCardComponent,
     ChartCardComponent,
     PageHeaderComponent,
+    BackgroundStatusComponent,
     EmptyStateComponent,
   ],
   templateUrl: './dashboard.component.html',
@@ -391,8 +393,14 @@ export class DashboardComponent {
     this.loadReminders();
     this.loadMarketRates();
     this.loadLayout();
-    this.loadFinancialHealth();
-    this.loadFinancialLevel();
+    // Financial Health / Level are PLUS features on the backend — calling them on a free plan only
+    // produces a 403 error toast on every dashboard visit.
+    if (this.authService.hasPlan('PLUS')) {
+      this.loadFinancialHealth();
+      this.loadFinancialLevel();
+    } else {
+      this.financialHealthLoading.set(false);
+    }
   }
 
   load(): void {

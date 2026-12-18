@@ -1,5 +1,7 @@
 import cron from "node-cron";
+import { env } from "../config/env";
 import { logger } from "../config/logger";
+import { BackgroundJobId, batchResult, jobDefinitions, trackJob } from "./job-status";
 import { runFdMaturityCheck } from "./fd-maturity.job";
 import { runSipReminderCheck } from "./sip-reminder.job";
 import { runMonthlySummaryJob } from "./monthly-summary.job";
@@ -12,60 +14,80 @@ import { runRecurringExpenseReminderCheck } from "./recurring-expense-reminder.j
 import { runBudgetExceededCheck } from "./budget-exceeded.job";
 import { runBirthdayReminderCheck } from "./birthday-reminder.job";
 import { runMarketRatesRefresh } from "./market-rates-refresh.job";
+import { runNewsRefresh } from "./news-refresh.job";
 import { runInvestmentComparisonLiveRefresh } from "./investment-comparison-live-refresh.job";
 import { runInvestmentPriceRefresh } from "./investment-price-refresh.job";
 import { runMedicationReminderCheck } from "./medication-reminder.job";
+import { MEDICATION_REMINDER_TICK_MINUTES } from "./medication-schedule.util";
 import { runAppointmentReminderCheck } from "./appointment-reminder.job";
 import { runBusinessInvoiceDueCheck } from "./business-invoice-due.job";
 import { runInsuranceRenewalCheck } from "./insurance-renewal.job";
 
+type ScheduledJob = [id: BackgroundJobId, run: () => Promise<unknown>, recordsOwnStatus?: boolean];
+
+function batchJob(id: BackgroundJobId, run: () => Promise<{ total: number; failed: number }>): ScheduledJob {
+  return [id, () => trackJob(id, run, ({ total, failed }) => batchResult(total, failed)), true];
+}
+
+/**
+ * Registers a cron expression that runs the given jobs in the business timezone (`APP_TIMEZONE`).
+ * Jobs run independently: a job that throws synchronously or rejects is logged and never prevents
+ * the others in the same group from running or leaves an unhandled rejection behind.
+ */
+function schedule(expression: string, jobs: ScheduledJob[]) {
+  cron.schedule(
+    expression,
+    () => {
+      for (const [id, run, recordsOwnStatus] of jobs) {
+        Promise.resolve()
+          .then(() => recordsOwnStatus ? run() : trackJob(id, run))
+          .catch((err) => logger.error({ err, id }, `${jobDefinitions[id].label} job failed`));
+      }
+    },
+    { timezone: env.APP_TIMEZONE },
+  );
+}
+
 /** Registers all recurring background jobs. Called once on server startup. */
 export function startScheduledJobs() {
   // Daily at 07:00 — FD maturity, SIP due, EMI/insurance due, budget exceeded, birthday reminders.
-  cron.schedule("0 7 * * *", () => {
-    runFdMaturityCheck().catch((err) => logger.error({ err }, "FD maturity job failed"));
-    runSipReminderCheck().catch((err) => logger.error({ err }, "SIP reminder job failed"));
-    runFdPortfolioNotifications().catch((err) => logger.error({ err }, "FD portfolio notification job failed"));
-    runCreditCardDueReminderCheck().catch((err) => logger.error({ err }, "Credit card due reminder job failed"));
-    runRecurringExpenseReminderCheck().catch((err) => logger.error({ err }, "Recurring expense reminder job failed"));
-    runBudgetExceededCheck().catch((err) => logger.error({ err }, "Budget exceeded job failed"));
-    runBirthdayReminderCheck().catch((err) => logger.error({ err }, "Birthday reminder job failed"));
-    runAppointmentReminderCheck().catch((err) => logger.error({ err }, "Appointment reminder job failed"));
-    runBusinessInvoiceDueCheck().catch((err) => logger.error({ err }, "Business invoice due job failed"));
-    runInsuranceRenewalCheck().catch((err) => logger.error({ err }, "Insurance renewal job failed"));
-  });
+  schedule("0 7 * * *", [
+    ["fdMaturity", runFdMaturityCheck],
+    ["sipReminder", runSipReminderCheck],
+    ["fdPortfolio", runFdPortfolioNotifications],
+    ["cardDue", runCreditCardDueReminderCheck],
+    ["expenseReminder", runRecurringExpenseReminderCheck],
+    ["budget", runBudgetExceededCheck],
+    ["birthday", runBirthdayReminderCheck],
+    ["appointment", runAppointmentReminderCheck],
+    ["invoiceDue", runBusinessInvoiceDueCheck],
+    ["insurance", runInsuranceRenewalCheck],
+  ]);
 
-  // Every 10 minutes — medication reminders (time-of-day specific, unlike the once-daily group above).
-  cron.schedule("*/10 * * * *", () => {
-    runMedicationReminderCheck().catch((err) => logger.error({ err }, "Medication reminder job failed"));
-  });
+  // Medication reminders are time-of-day specific, so they run on a short tick instead of once daily.
+  schedule(`*/${MEDICATION_REMINDER_TICK_MINUTES} * * * *`, [batchJob("medication", runMedicationReminderCheck)]);
 
-  // Daily at 06:30 — generate the next occurrence of due recurring expenses.
-  cron.schedule("30 6 * * *", () => {
-    runRecurringExpenseGeneration().catch((err) => logger.error({ err }, "Recurring expense job failed"));
-    runRecurringIncomeGeneration().catch((err) => logger.error({ err }, "Recurring income job failed"));
-    runRecurringInvestmentGeneration().catch((err) => logger.error({ err }, "Recurring investment job failed"));
-  });
+  // Daily at 06:30 — generate the next occurrence of due recurring expenses/income/investments.
+  schedule("30 6 * * *", [
+    batchJob("recurringExpense", runRecurringExpenseGeneration),
+    batchJob("recurringIncome", runRecurringIncomeGeneration),
+    batchJob("recurringInvestment", runRecurringInvestmentGeneration),
+  ]);
 
   // 1st of every month at 06:00 — monthly snapshot + summary notification.
-  cron.schedule("0 6 1 * *", () => {
-    runMonthlySummaryJob().catch((err) => logger.error({ err }, "Monthly summary job failed"));
-  });
+  schedule("0 6 1 * *", [["monthlySummary", runMonthlySummaryJob]]);
+
+  // Every 2 hours from 06:00 to 22:00 — pull fresh market/finance headlines (also pruned to the retention window).
+  schedule("0 6-22/2 * * *", [["news", runNewsRefresh, true]]);
 
   // Daily at 18:00 (after Indian markets close) — refresh Nifty/Sensex/Bank Nifty/Gold/Silver rates.
-  cron.schedule("0 18 * * *", () => {
-    runMarketRatesRefresh().catch((err) => logger.error({ err }, "Market rates refresh job failed"));
-  });
+  schedule("0 18 * * *", [["marketRates", runMarketRatesRefresh, true]]);
 
   // Daily at 18:15 — refresh live trailing-CAGR rates used by the Investment Comparison tool.
-  cron.schedule("15 18 * * *", () => {
-    runInvestmentComparisonLiveRefresh().catch((err) => logger.error({ err }, "Investment comparison live refresh job failed"));
-  });
+  schedule("15 18 * * *", [["investmentBenchmarks", runInvestmentComparisonLiveRefresh, true]]);
 
   // Daily at 18:30 — refresh currentNav/currentValue for imported Stock/Mutual Fund holdings.
-  cron.schedule("30 18 * * *", () => {
-    runInvestmentPriceRefresh().catch((err) => logger.error({ err }, "Investment price refresh job failed"));
-  });
+  schedule("30 18 * * *", [["investmentPrices", runInvestmentPriceRefresh, true]]);
 
-  logger.info("⏰ Scheduled background jobs registered");
+  logger.info({ timezone: env.APP_TIMEZONE }, "⏰ Scheduled background jobs registered");
 }

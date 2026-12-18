@@ -93,9 +93,9 @@ export const businessAccountingService = {
     return businesses.map((business) => ({ ...business, currentUserRole: business.userId === userId ? "OWNER" as const : "MANAGER" as const }));
   },
 
-  async createBusiness(userId: string, input: CreateBusinessProfileInput) {
+  async createBusiness(userId: string, input: CreateBusinessProfileInput, options: { isSample?: boolean } = {}) {
     return prisma.$transaction(async (tx) => {
-      const business = await tx.businessProfile.create({ data: { ...input, userId } });
+      const business = await tx.businessProfile.create({ data: { ...input, userId, isSample: options.isSample ?? false } });
       await createDefaultAccounts(tx, business.id);
       await createDefaultWarehouse(tx, business.id);
       return tx.businessProfile.findUniqueOrThrow({ where: { id: business.id }, include: { accounts: true } });

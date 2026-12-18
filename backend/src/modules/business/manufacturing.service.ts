@@ -25,6 +25,10 @@ const INBOUND = new Set<BusinessStockMovementType>([
   BusinessStockMovementType.PRODUCTION_RECEIPT,
   BusinessStockMovementType.ADJUSTMENT_IN,
   BusinessStockMovementType.TRANSFER_IN,
+  // A sales return puts goods back into stock — retail.service and the invoice stock check already
+  // count it as inbound; leaving it out here made returns fail the "insufficient stock" check and
+  // reduced stock in the product list.
+  BusinessStockMovementType.SALES_RETURN,
 ]);
 
 const CLOSED_PURCHASE_STATUSES = new Set<BusinessPurchaseOrderStatus>([
@@ -44,8 +48,13 @@ async function ownedBusiness(userId: string, businessId: string) {
   return ownedBusinessWithType(userId, businessId, [BusinessType.MANUFACTURING]);
 }
 
+/** Products, warehouses, suppliers, stock movements and purchasing are shared by manufacturing and retail businesses; BOMs and production stay manufacturing-only. */
+async function ownedInventoryBusiness(userId: string, businessId: string) {
+  return ownedBusinessWithType(userId, businessId, [BusinessType.MANUFACTURING, BusinessType.RETAIL]);
+}
+
 async function ensureReferences(userId: string, input: { businessId: string; productId?: string; warehouseId?: string; supplierId?: string | null }) {
-  await ownedBusiness(userId, input.businessId);
+  await ownedInventoryBusiness(userId, input.businessId);
   const [product, warehouse, supplier] = await Promise.all([
     input.productId ? prisma.businessProduct.findFirst({ where: { id: input.productId, businessId: input.businessId, isActive: true } }) : null,
     input.warehouseId ? prisma.businessWarehouse.findFirst({ where: { id: input.warehouseId, businessId: input.businessId, isActive: true } }) : null,
@@ -106,7 +115,7 @@ export async function createMovementInTransaction(
 
 export const manufacturingService = {
   async products(userId: string, businessId: string) {
-    await ownedBusiness(userId, businessId);
+    await ownedInventoryBusiness(userId, businessId);
     const products = await prisma.businessProduct.findMany({ where: { businessId, isActive: true }, orderBy: { sku: "asc" }, include: { stockMovements: { select: { type: true, quantity: true, warehouseId: true } } } });
     return products.map((product) => {
       const stock = product.stockMovements.reduce((sum, movement) => sum + movementDelta(movement.type, Number(movement.quantity)), 0);
@@ -115,7 +124,7 @@ export const manufacturingService = {
   },
 
   async createProduct(userId: string, input: CreateProductInput) {
-    await ownedBusiness(userId, input.businessId);
+    await ownedInventoryBusiness(userId, input.businessId);
     if (input.barcode) {
       const duplicate = await prisma.businessProduct.findFirst({ where: { businessId: input.businessId, barcode: input.barcode, isActive: true } });
       if (duplicate) throw AppError.conflict("Barcode already exists in this business");
@@ -134,22 +143,22 @@ export const manufacturingService = {
   },
 
   async suppliers(userId: string, businessId: string) {
-    await ownedBusiness(userId, businessId);
+    await ownedInventoryBusiness(userId, businessId);
     return prisma.businessSupplier.findMany({ where: { businessId, isActive: true }, orderBy: { name: "asc" } });
   },
 
   async createSupplier(userId: string, input: CreateSupplierInput) {
-    await ownedBusiness(userId, input.businessId);
+    await ownedInventoryBusiness(userId, input.businessId);
     return prisma.businessSupplier.create({ data: input });
   },
 
   async warehouses(userId: string, businessId: string) {
-    await ownedBusiness(userId, businessId);
+    await ownedInventoryBusiness(userId, businessId);
     return prisma.businessWarehouse.findMany({ where: { businessId, isActive: true }, orderBy: { name: "asc" } });
   },
 
   async createWarehouse(userId: string, input: CreateWarehouseInput) {
-    await ownedBusiness(userId, input.businessId);
+    await ownedInventoryBusiness(userId, input.businessId);
     return prisma.businessWarehouse.create({ data: input });
   },
 
@@ -160,7 +169,7 @@ export const manufacturingService = {
   },
 
   async movements(userId: string, businessId: string, productId?: string) {
-    await ownedBusiness(userId, businessId);
+    await ownedInventoryBusiness(userId, businessId);
     return prisma.businessStockMovement.findMany({ where: { businessId, ...(productId ? { productId } : {}) }, include: { product: true, warehouse: true, supplier: true }, orderBy: [{ movementDate: "desc" }, { createdAt: "desc" }], take: 300 });
   },
 
@@ -177,7 +186,7 @@ export const manufacturingService = {
   },
 
   async createPurchaseOrder(userId: string, input: CreatePurchaseOrderInput) {
-    await ownedBusiness(userId, input.businessId);
+    await ownedInventoryBusiness(userId, input.businessId);
     const supplier = await prisma.businessSupplier.findFirst({ where: { id: input.supplierId, businessId: input.businessId, isActive: true } });
     const products = await prisma.businessProduct.findMany({ where: { businessId: input.businessId, id: { in: input.lines.map((line) => line.productId) }, isActive: true }, select: { id: true } });
     if (!supplier || products.length !== new Set(input.lines.map((line) => line.productId)).size) throw AppError.badRequest("Supplier and products must belong to this business");
@@ -185,7 +194,7 @@ export const manufacturingService = {
   },
 
   async purchaseOrders(userId: string, businessId: string) {
-    await ownedBusiness(userId, businessId);
+    await ownedInventoryBusiness(userId, businessId);
     return prisma.businessPurchaseOrder.findMany({ where: { businessId }, include: { supplier: true, lines: { include: { product: true } } }, orderBy: { createdAt: "desc" } });
   },
 
@@ -261,7 +270,7 @@ export const manufacturingService = {
   },
 
   async expiryAlerts(userId: string, businessId: string, days = 30) {
-    await ownedBusiness(userId, businessId);
+    await ownedInventoryBusiness(userId, businessId);
     const until = new Date();
     until.setDate(until.getDate() + Math.max(1, Math.min(days, 365)));
     return prisma.businessStockMovement.findMany({ where: { businessId, expiryDate: { not: null, lte: until }, type: { in: Array.from(INBOUND) } }, include: { product: true, warehouse: true }, orderBy: { expiryDate: "asc" } });

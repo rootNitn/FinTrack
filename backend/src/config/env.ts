@@ -42,6 +42,24 @@ const envSchema = z.object({
   GMAIL_USER: optionalEmailSchema,
   GMAIL_APP_PASSWORD: z.string().optional(),
   FRONTEND_URL: z.string().url().default("http://localhost:4200"),
+  // Behind a reverse proxy (Render, nginx …) every request otherwise appears to come from the
+  // proxy's address, so the per-IP rate limiters would share a single bucket across all users.
+  // Number of trusted proxy hops, e.g. 1 on Render; leave unset when not behind a proxy.
+  TRUST_PROXY: z.coerce.number().int().min(0).optional(),
+  // Business timezone. Cron jobs, "today"/month boundaries and reminder times are all evaluated in
+  // it; without this they followed the host clock (UTC on most hosts), so "daily 07:00" jobs ran at
+  // 12:30 IST and month-end rollovers happened at the wrong moment. Defaults to India.
+  APP_TIMEZONE: z
+    .string()
+    .default("Asia/Kolkata")
+    .refine((value) => {
+      try {
+        new Intl.DateTimeFormat("en", { timeZone: value });
+        return true;
+      } catch {
+        return false;
+      }
+    }, "APP_TIMEZONE must be a valid IANA timezone, e.g. Asia/Kolkata"),
   // ==== Billing (Razorpay) ====
   // Test/live keys from https://dashboard.razorpay.com/app/keys. Leave blank to disable checkout
   // (the billing endpoints return a friendly "not configured" error instead of erroring).
@@ -60,5 +78,8 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+// Pin the process clock to the business timezone so every local-date computation (setHours,
+// getMonth, new Date(y, m, d) ...) is evaluated consistently regardless of the host's timezone.
+process.env.TZ = env.APP_TIMEZONE;
 export const isProduction = env.NODE_ENV === "production";
 export const isTest = env.NODE_ENV === "test";

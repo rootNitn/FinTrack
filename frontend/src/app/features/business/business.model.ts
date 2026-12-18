@@ -37,6 +37,8 @@ export interface BusinessProfile {
   currency: string;
   fiscalYearStart: number;
   currentUserRole?: 'OWNER' | 'MANAGER';
+  /** The demo shop created by "Try a sample shop". */
+  isSample?: boolean;
   _count?: { accounts: number; journalEntries: number };
 }
 

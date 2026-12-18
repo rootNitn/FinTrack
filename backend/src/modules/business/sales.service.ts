@@ -132,6 +132,7 @@ export const salesService = {
   },
 
   async profitability(userId: string, businessId: string) {
+    await ownedBusiness(userId, businessId);
     const invoices = await prisma.businessSalesInvoice.findMany({ where: { businessId }, include: { customer: true, lines: true, creditNotes: true } });
     const byCustomer = new Map<string, { customerId: string; customer: string; revenue: number; cost: number; profit: number }>();
     for (const invoice of invoices) {

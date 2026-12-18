@@ -14,10 +14,12 @@
         <div class="text-xs text-black/50 dark:text-white/50">Renews / expires {{ planExpiresAt() | date: 'mediumDate' }}</div>
       }
     </div>
-    <a mat-stroked-button routerLink="/billing/upgrade">
-      <mat-icon>workspace_premium</mat-icon>
-      {{ planTier() === 'PRO' ? 'Manage plan' : 'Upgrade plan' }}
-    </a>
+    @if (!isNative) {
+      <a mat-stroked-button routerLink="/billing/upgrade">
+        <mat-icon>workspace_premium</mat-icon>
+        {{ planTier() === 'PRO' ? 'Manage plan' : 'Upgrade plan' }}
+      </a>
+    }
   </div>
 </div>
 

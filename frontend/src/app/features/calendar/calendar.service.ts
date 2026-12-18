@@ -1,8 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable, forkJoin, of } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
+import { map, catchError, switchMap } from 'rxjs/operators';
 import { ApiBaseService } from '../../core/services/api-base.service';
 import { CalendarTransaction, CalendarDataType } from './calendar.model';
+
+/** 100 is the list endpoints' maximum page size; the page cap only guards against a runaway loop. */
+const PAGE_SIZE = 100;
+const MAX_PAGES = 20;
 
 interface CalendarExpenseRow {
   id: string;
@@ -33,22 +37,31 @@ interface CalendarLedgerRow {
 export class CalendarService {
   private readonly api = inject(ApiBaseService);
 
+  /** Every page of a date-ranged list endpoint. The API caps a page at 100 rows, so a busy month needs several. */
+  private fetchAll<T>(path: string, from: string, to: string): Observable<T[]> {
+    const request = (page: number) => this.api.getWithMeta<T[]>(path, { from, to, limit: PAGE_SIZE, page });
+    return request(1).pipe(
+      switchMap((first) => {
+        const totalPages = Math.min(first.meta?.totalPages ?? 1, MAX_PAGES);
+        if (totalPages <= 1) return of(first.data ?? []);
+        const rest = Array.from({ length: totalPages - 1 }, (_, index) => request(index + 2));
+        return forkJoin(rest).pipe(map((pages) => [first.data ?? [], ...pages.map((response) => response.data ?? [])].flat()));
+      }),
+    );
+  }
+
   getTransactionsForMonth(year: number, month: number): Observable<CalendarTransaction[]> {
-    const startDate = new Date(year, month, 1);
-    const endDate = new Date(year, month + 1, 0);
-    
-    const fromStr = startDate.toISOString().split('T')[0];
-    const toStr = endDate.toISOString().split('T')[0];
+    // Local-time month bounds as instants. Entries are stored as the instant the user picked (local
+    // midnight, or "now"), so UTC date strings would drop entries made in the first hours of the 1st
+    // (IST) and, for `to`, everything after midnight on the last day.
+    const fromStr = new Date(year, month, 1).toISOString();
+    const toStr = new Date(year, month + 1, 0, 23, 59, 59, 999).toISOString();
 
     // Fetch expenses
-    const expenses$ = this.api
-      .getWithMeta<CalendarExpenseRow[]>('/expenses', {
-        from: fromStr,
-        to: toStr,
-      })
+    const expenses$ = this.fetchAll<CalendarExpenseRow>('/expenses', fromStr, toStr)
       .pipe(
-        map((response) =>
-          (response.data || []).map((e) => ({
+        map((rows) =>
+          rows.map((e) => ({
             id: e.id,
             type: 'EXPENSE' as CalendarDataType,
             amount: -e.amount, // negative for expenses
@@ -65,14 +78,10 @@ export class CalendarService {
       );
 
     // Fetch income
-    const income$ = this.api
-      .getWithMeta<CalendarIncomeRow[]>('/income', {
-        from: fromStr,
-        to: toStr,
-      })
+    const income$ = this.fetchAll<CalendarIncomeRow>('/income', fromStr, toStr)
       .pipe(
-        map((response) =>
-          (response.data || []).map((i) => ({
+        map((rows) =>
+          rows.map((i) => ({
             id: i.id,
             type: 'INCOME' as CalendarDataType,
             amount: i.amount,
@@ -89,14 +98,10 @@ export class CalendarService {
       );
 
     // Fetch transactions
-    const transactions$ = this.api
-      .getWithMeta<CalendarLedgerRow[]>('/transactions', {
-        from: fromStr,
-        to: toStr,
-      })
+    const transactions$ = this.fetchAll<CalendarLedgerRow>('/transactions', fromStr, toStr)
       .pipe(
-        map((response) =>
-          (response.data || [])
+        map((rows) =>
+          rows
             .filter(
               (t) =>
                 t.type === 'INVESTMENT_BUY' ||

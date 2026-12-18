@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
+import { InvestmentStatus } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { computeRoiPercent, computeSavingsRate, round2 } from "../../utils/finance-calculations.util";
 import { dayKey, firstUtcDayOfMonth, lastUtcMillisecondOfMonth, monthKey, monthsAgo } from "./analytics-date.util";
@@ -86,7 +87,7 @@ async function buildNetWorthGrowth(userId: string, range: AnalyticsDateRange) {
 
 async function buildInvestmentPerformance(userId: string, range: AnalyticsDateRange) {
   const [investments, snapshots] = await Promise.all([
-    prisma.investment.findMany({ where: { userId }, select: { principalAmount: true, purchaseDate: true, currentValue: true, category: true } }),
+    prisma.investment.findMany({ where: { userId, status: InvestmentStatus.ACTIVE }, select: { principalAmount: true, purchaseDate: true, currentValue: true, category: true } }),
     prisma.monthlySnapshot.findMany({
       where: { userId },
       orderBy: [{ year: "desc" }, { month: "desc" }],

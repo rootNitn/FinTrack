@@ -37,6 +37,54 @@ export function addRecurrenceInterval(date: Date, interval: RecurrenceInterval):
   return addMonthsClamped(date, 1); // MONTHLY
 }
 
+/**
+ * The occurrence after `current`, counted from the template's original start date (`anchor`) rather
+ * than from the previous occurrence. Stepping from the previous (already clamped) date makes a
+ * day-31 schedule drift for good: Jan 31 -> Feb 28 -> Mar 28. Anchored, it recovers: Jan 31 ->
+ * Feb 28 -> Mar 31 -> Apr 30.
+ */
+export function nextAnchoredOccurrence(anchor: Date, current: Date, interval: RecurrenceInterval): Date {
+  if (interval === "WEEKLY") return addRecurrenceInterval(current, interval);
+  const step = interval === "YEARLY" ? 12 : 1;
+  const monthsElapsed = (current.getFullYear() - anchor.getFullYear()) * 12 + (current.getMonth() - anchor.getMonth());
+  return addMonthsClamped(anchor, monthsElapsed + step);
+}
+
+export interface RecurringRecord {
+  date: Date;
+  isRecurring: boolean;
+  recurrenceInterval: RecurrenceInterval | null;
+  nextRecurrenceDate: Date | null;
+}
+
+export interface RecurringUpdate {
+  date?: Date;
+  isRecurring?: boolean;
+  recurrenceInterval?: RecurrenceInterval | null;
+}
+
+const utcDay = (date: Date) => date.toISOString().slice(0, 10);
+
+/**
+ * The `nextRecurrenceDate` to store after an edit. It is recomputed only when the schedule itself
+ * changed (start date, recurring flag or interval); otherwise the existing value is kept. The edit
+ * forms always send the start date, so recomputing unconditionally would rewind an old template's
+ * next run into the past and make the daily job back-fill a duplicate entry for every missed period.
+ */
+export function resolveNextRecurrenceOnUpdate(existing: RecurringRecord, update: RecurringUpdate): Date | null {
+  const isRecurring = update.isRecurring ?? existing.isRecurring;
+  const interval = update.recurrenceInterval ?? existing.recurrenceInterval;
+  if (!isRecurring || !interval) return null;
+
+  const scheduleChanged =
+    (update.isRecurring !== undefined && update.isRecurring !== existing.isRecurring) ||
+    (update.recurrenceInterval !== undefined && update.recurrenceInterval !== existing.recurrenceInterval) ||
+    (update.date !== undefined && utcDay(update.date) !== utcDay(existing.date));
+
+  if (!scheduleChanged && existing.nextRecurrenceDate) return existing.nextRecurrenceDate;
+  return addRecurrenceInterval(update.date ?? existing.date, interval);
+}
+
 /** Projects a monthly recurring day-of-month (e.g. a SIP debit date) forward to its next
  *  occurrence on/after `from`, clamping to the last day of a shorter month instead of overflowing. */
 export function nextMonthlyOccurrence(dayOfMonth: number, from: Date): Date {

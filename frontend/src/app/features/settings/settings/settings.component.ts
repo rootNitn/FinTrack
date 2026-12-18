@@ -28,7 +28,8 @@ const COUNTRIES: { code: string; name: string }[] = [
   { code: 'AU', name: 'Australia' },
   { code: 'CA', name: 'Canada' },
   { code: 'SG', name: 'Singapore' },
-  { code: 'OTHER', name: 'Other' },
+  // Backend stores a 2-letter code; "XX" is the ISO 3166 user-assigned code for "unspecified".
+  { code: 'XX', name: 'Other' },
 ];
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -252,6 +253,12 @@ export class SettingsComponent implements OnInit {
         return;
       }
 
+      // Restoring wipes existing data first, so refuse files that clearly aren't a FinTrack export.
+      if (!this.looksLikeBackup(parsed)) {
+        this.toast.error('This file does not look like a FinTrack backup — nothing was changed.');
+        input.value = '';
+        return;
+      }
       this.restoring.set(true);
       this.settingsService.restoreBackup(parsed).subscribe({
         next: () => {
@@ -267,6 +274,12 @@ export class SettingsComponent implements OnInit {
       });
     };
     reader.readAsText(file);
+  }
+
+  private looksLikeBackup(value: unknown): boolean {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const record = value as Record<string, unknown>;
+    return ['expenses', 'incomes', 'investments', 'goals', 'bankAccounts', 'budgets', 'transactions'].some((key) => Array.isArray(record[key]));
   }
 
   /** Step 1: generates a new secret + QR code (not enabled yet until confirmed). */
@@ -365,7 +378,7 @@ export class SettingsComponent implements OnInit {
             next: () => {
               this.deleting.set(false);
               this.toast.success('Your account has been deleted.');
-              this.router.navigateByUrl('/login');
+              this.router.navigateByUrl('/auth/login');
             },
             error: (err) => {
               this.deleting.set(false);

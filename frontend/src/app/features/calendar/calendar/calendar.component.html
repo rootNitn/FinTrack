@@ -17,13 +17,13 @@
     <!-- Header with Navigation -->
     <div class="calendar-header">
       <div class="month-navigation">
-        <button mat-icon-button (click)="previousMonth()">
+        <button mat-icon-button (click)="previousMonth()" aria-label="Previous month">
           <mat-icon>chevron_left</mat-icon>
         </button>
         <div class="month-year">
           <h2>{{ monthName }} {{ yearName }}</h2>
         </div>
-        <button mat-icon-button (click)="nextMonth()">
+        <button mat-icon-button (click)="nextMonth()" aria-label="Next month">
           <mat-icon>chevron_right</mat-icon>
         </button>
       </div>

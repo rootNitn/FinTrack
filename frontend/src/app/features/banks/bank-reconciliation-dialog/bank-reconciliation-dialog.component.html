@@ -1,6 +1,6 @@
 <h2 mat-dialog-title>Reconcile Bank Statement</h2>
 
-<mat-dialog-content class="!flex flex-col gap-3 min-w-[520px]">
+<mat-dialog-content class="!flex flex-col gap-3 min-w-0 sm:min-w-[520px]">
   @if (step() === 'upload') {
     <p class="text-sm text-black/60 dark:text-white/60">
       Upload a bank statement export (CSV or Excel). This is read-only — it compares the file against

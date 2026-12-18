@@ -1,17 +1,21 @@
 import { z } from "zod";
 import { InvestmentCategory } from "@prisma/client";
+import { MAX_MONEY, MONEY_TOO_LARGE, QUANTITY_TOO_LARGE, maxDecimal } from "../../utils/zod-helpers";
+
+const MAX_UNITS = maxDecimal(18, 4);
+const MAX_NAV = maxDecimal(14, 4);
 
 export const importRowSchema = z.object({
   rowNumber: z.number().int().nonnegative(),
   name: z.string(),
   transactionType: z.string(),
   purchaseDate: z.string(),
-  units: z.number().nullable(),
-  purchaseNav: z.number().nullable(),
-  amount: z.number().nullable(),
+  units: z.number().max(MAX_UNITS, QUANTITY_TOO_LARGE).nullable(),
+  purchaseNav: z.number().max(MAX_NAV, MONEY_TOO_LARGE).nullable(),
+  amount: z.number().max(MAX_MONEY, MONEY_TOO_LARGE).nullable(),
   symbol: z.string().nullable().optional(),
-  currentValue: z.number().nullable().optional(),
-  currentNav: z.number().nullable().optional(),
+  currentValue: z.number().max(MAX_MONEY, MONEY_TOO_LARGE).nullable().optional(),
+  currentNav: z.number().max(MAX_NAV, MONEY_TOO_LARGE).nullable().optional(),
 });
 
 export const commitImportSchema = z.object({

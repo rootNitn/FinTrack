@@ -11,6 +11,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { buildConfig = true }
+    if (providers.gradleProperty("healthTestWriter").orNull == "true") {
+        buildTypes.getByName("debug").applicationIdSuffix = ".writer"
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

@@ -13,6 +13,8 @@
  * Both shapes are handled below.
  */
 
+import { parseResultFirstLayout, RESULT_FIRST_HEADER } from "./lab-report.result-first.parser";
+
 export interface ParsedLabResult {
   testName: string;
   value: number;
@@ -122,8 +124,11 @@ export interface PatientInfo {
 
 const NAME_LABEL_PATTERN = /^(?:patient\s*)?name\s*:\s*(.+)$/i;
 // Matches "28 Years / Male", "45 Yrs/Female", also embedded in a labelled line like
-// "Age/Gender : 28 Years / Male" — searched anywhere in the line, not anchored.
-const AGE_GENDER_PATTERN = /(\d{1,3})\s*(years?|yrs?|y)\.?\s*\/\s*(male|female|other)/i;
+// "Age/Gender : 28 Years / Male" (or "24/Years/Male") — searched anywhere in the line, not anchored.
+const AGE_GENDER_PATTERN = /(\d{1,3})\s*\/?\s*(years?|yrs?|y)\.?\s*\/\s*(male|female|other)/i;
+// Value-column patient name in scrambled header blocks, e.g. ": Mr. Rajesh Eevana" (a referring
+// "Dr. ..." line is deliberately not matched).
+const TITLED_NAME_LINE_PATTERN = /^:\s*(?:mr|mrs|ms|miss|master|baby|mx)\.?\s+([A-Za-z][A-Za-z .'-]{1,58})$/i;
 const GENDER_LABEL_PATTERN = /^(?:gender|sex)\s*:\s*(male|female|other)/i;
 
 function capitalize(word: string): string {
@@ -148,6 +153,13 @@ export function extractPatientInfo(rawText: string): PatientInfo {
       const nameMatch = line.match(NAME_LABEL_PATTERN);
       if (nameMatch) {
         const candidate = cleanTestName(nameMatch[1]);
+        if (candidate.length >= 2 && candidate.length <= 60) info.name = candidate;
+      }
+    }
+    if (!info.name) {
+      const titledMatch = line.match(TITLED_NAME_LINE_PATTERN);
+      if (titledMatch) {
+        const candidate = cleanTestName(line.slice(1));
         if (candidate.length >= 2 && candidate.length <= 60) info.name = candidate;
       }
     }
@@ -224,7 +236,14 @@ function buildRows(testName: string, rawValue: string, rest: string): ParsedLabR
   return [{ testName, value, unit, referenceLow, referenceHigh }];
 }
 
-export function parseLabReportText(rawText: string): ParsedLabResult[] {
+export function parseLabReportText(rawText: string, patient?: PatientInfo): ParsedLabResult[] {
+  // Result-first layouts (value/unit/range printed before the test name) need block-based
+  // parsing; the per-line name-first heuristics below would pair names with the wrong values.
+  if (RESULT_FIRST_HEADER.test(rawText)) {
+    const resultFirst = parseResultFirstLayout(rawText, patient ?? extractPatientInfo(rawText));
+    if (resultFirst.length > 0) return resultFirst;
+  }
+
   // Many lab-vendor PDFs repeat a whole patient-info header block (name/age/gender/doctor/lab
   // no./address) at the top of every page, and pdf-parse's column-major text extraction scrambles
   // that block into a near-unrecognizable jumble of bare labels/values that no per-line pattern

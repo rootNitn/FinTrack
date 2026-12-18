@@ -45,7 +45,7 @@
     </button>
 
     <button mat-icon-button routerLink="/notifications" aria-label="Notifications" matTooltip="Notifications">
-      <mat-icon [matBadge]="unreadNotifications > 0 ? unreadNotifications : null" matBadgeColor="warn" matBadgeSize="small">
+      <mat-icon aria-hidden="false" [matBadge]="unreadNotifications > 0 ? unreadNotifications : null" matBadgeDescription="unread notifications" matBadgeColor="warn" matBadgeSize="small">
         notifications
       </mat-icon>
     </button>
@@ -72,10 +72,12 @@
         <mat-icon>person</mat-icon>
         <span>Profile</span>
       </button>
-      <button mat-menu-item routerLink="/billing/upgrade">
-        <mat-icon>workspace_premium</mat-icon>
-        <span>{{ planTier() === 'PRO' ? 'Manage plan' : 'Upgrade plan' }}</span>
-      </button>
+      @if (!isNative) {
+        <button mat-menu-item routerLink="/billing/upgrade">
+          <mat-icon>workspace_premium</mat-icon>
+          <span>{{ planTier() === 'PRO' ? 'Manage plan' : 'Upgrade plan' }}</span>
+        </button>
+      }
       <button mat-menu-item routerLink="/change-password">
         <mat-icon>lock</mat-icon>
         <span>Change password</span>

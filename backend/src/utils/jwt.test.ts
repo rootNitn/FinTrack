@@ -1,4 +1,4 @@
-import { signAccessToken, verifyAccessToken, signRefreshToken, verifyRefreshToken, hashToken } from "./jwt";
+import { signAccessToken, verifyAccessToken, signRefreshToken, verifyRefreshToken, hashToken, signTwoFactorPendingToken } from "./jwt";
 
 describe("jwt utils", () => {
   it("signs and verifies an access token", () => {
@@ -6,6 +6,11 @@ describe("jwt utils", () => {
     const payload = verifyAccessToken(token);
     expect(payload.sub).toBe("user-1");
     expect(payload.role).toBe("USER");
+  });
+
+  it("rejects the 2FA pending token as an access token", () => {
+    // It is signed with the access secret, so without an explicit check it would pass verification.
+    expect(() => verifyAccessToken(signTwoFactorPendingToken("user-1"))).toThrow("Invalid access token");
   });
 
   it("signs and verifies a refresh token", () => {

@@ -8,6 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { KpiCardComponent } from '../../../shared/components/kpi-card/kpi-card.component';
 import { DataTableComponent, DataTableColumn } from '../../../shared/components/data-table/data-table.component';
@@ -52,6 +53,8 @@ export class FdPortfolioListComponent implements OnInit {
   private readonly familyMembersService = inject(FamilyMembersService);
 
   readonly loading = signal(true);
+  /** The FD rate-comparison page is not part of the Android app. */
+  readonly isNative = Capacitor.isNativePlatform();
   readonly entries = signal<FdPortfolioEntry[]>([]);
   readonly summary = signal<FdPortfolioSummary | null>(null);
   readonly summaryLoading = signal(true);
@@ -171,7 +174,7 @@ export class FdPortfolioListComponent implements OnInit {
             this.load();
             this.loadSummary();
           },
-          error: (err) => this.toast.error(err?.error?.error?.message ?? 'Failed to process the premature withdrawal.'),
+          error: () => undefined, // the global error interceptor shows the failure toast
         });
       });
   }

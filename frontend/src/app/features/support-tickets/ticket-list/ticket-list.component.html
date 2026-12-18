@@ -15,7 +15,7 @@
   (emptyAction)="openCreateDialog()"
 >
   <ng-template #rowActions let-row>
-    <button mat-icon-button (click)="viewTicket(row)" matTooltip="View">
+    <button mat-icon-button (click)="viewTicket(row)" aria-label="View ticket" matTooltip="View">
       <mat-icon>visibility</mat-icon>
     </button>
   </ng-template>

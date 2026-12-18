@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { expenseCategoryEnum, paymentModeEnum } from "../expenses/expenses.dto";
 import { incomeSourceEnum } from "../income/income.dto";
+import { MAX_MONEY, MONEY_TOO_LARGE } from "../../utils/zod-helpers";
 
 export const bankImportMappingSchema = z
   .object({
@@ -31,7 +32,7 @@ const bankImportCommitEntrySchema = z
     rowNumber: z.number().int(),
     date: z.coerce.date(),
     description: z.string().max(500).optional(),
-    amount: z.coerce.number().positive("Amount must be greater than 0"),
+    amount: z.coerce.number().positive("Amount must be greater than 0").max(MAX_MONEY, MONEY_TOO_LARGE),
     type: z.enum(["EXPENSE", "INCOME"]),
     category: expenseCategoryEnum.optional(),
     paymentMode: paymentModeEnum.optional(),

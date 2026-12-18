@@ -3,6 +3,7 @@ import { Request } from "express";
 import ExcelJS from "exceljs";
 import { prisma } from "../../config/prisma";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
+import { dateRangeFilter } from "../../utils/query-params";
 
 function serializeTransaction<T extends Record<string, unknown>>(txn: T) {
   return { ...txn, amount: Number(txn.amount as Prisma.Decimal) };
@@ -18,14 +19,7 @@ function buildTransactionWhere(userId: string, req: Request): Prisma.Transaction
     ...(bankAccountId ? { bankAccountId } : {}),
     ...(category ? { category } : {}),
     ...(familyMemberId ? { familyMemberId } : {}),
-    ...(from || to
-      ? {
-          date: {
-            ...(from ? { gte: new Date(from) } : {}),
-            ...(to ? { lte: new Date(to) } : {}),
-          },
-        }
-      : {}),
+    ...(dateRangeFilter(from, to) ? { date: dateRangeFilter(from, to) } : {}),
     ...(search ? { description: { contains: search, mode: "insensitive" } } : {}),
   };
 }
@@ -112,14 +106,7 @@ export const transactionsService = {
       ...(bankAccountId ? { bankAccountId } : {}),
       ...(category ? { category } : {}),
       ...(familyMemberId ? { familyMemberId } : {}),
-      ...(from || to
-        ? {
-            date: {
-              ...(from ? { gte: new Date(from) } : {}),
-              ...(to ? { lte: new Date(to) } : {}),
-            },
-          }
-        : {}),
+      ...(dateRangeFilter(from, to) ? { date: dateRangeFilter(from, to) } : {}),
       ...(search ? { description: { contains: search, mode: "insensitive" } } : {}),
     };
 

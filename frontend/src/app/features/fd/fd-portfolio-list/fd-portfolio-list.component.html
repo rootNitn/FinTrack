@@ -9,10 +9,12 @@
     </mat-select>
   </mat-form-field>
 
-  <a mat-stroked-button routerLink="/fd/compare">
-    <mat-icon>compare_arrows</mat-icon>
-    Compare Banks
-  </a>
+  @if (!isNative) {
+    <a mat-stroked-button routerLink="/fd/compare">
+      <mat-icon>compare_arrows</mat-icon>
+      Compare Banks
+    </a>
+  }
   <button mat-flat-button color="primary" (click)="openCreateDialog()">
     <mat-icon>add</mat-icon>
     Add FD

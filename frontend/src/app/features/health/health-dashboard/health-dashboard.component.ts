@@ -17,7 +17,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { HealthSummaryService } from '../health-summary.service';
 import { DailyLogService } from '../daily-log.service';
 import { HealthSummary } from '../health.model';
-import { formatDate } from '../../../shared/utils/date.util';
+import { formatDate, toLocalDateKey } from '../../../shared/utils/date.util';
 import { HealthConnectionComponent } from '../health-connection/health-connection.component';
 
 @Component({
@@ -110,7 +110,7 @@ export class HealthDashboardComponent implements OnInit {
   }
 
   saveDailyLog(): void {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = toLocalDateKey();
     this.savingDailyLog.set(true);
     this.dailyLogService
       .upsert(today, {

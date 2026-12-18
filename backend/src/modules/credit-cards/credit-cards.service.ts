@@ -170,16 +170,19 @@ export const creditCardsService = {
     const cashbackEarned = input.cashbackEarned ?? accrueFromRate(input.totalDue, card.cashbackRatePercent !== null ? num(card.cashbackRatePercent) : null);
 
     const status = deriveStatementStatus(input.totalDue, 0, input.dueDate);
-    const statement = await prisma.creditCardStatement.create({
-      data: { ...input, cardId, userId, status, rewardPointsEarned, cashbackEarned },
-    });
-
-    await prisma.creditCard.update({
-      where: { id: cardId },
-      data: {
-        rewardPointsBalance: { increment: rewardPointsEarned },
-        cashbackBalance: { increment: cashbackEarned },
-      },
+    // The statement and the card's reward balances must change together.
+    const statement = await prisma.$transaction(async (tx) => {
+      const created = await tx.creditCardStatement.create({
+        data: { ...input, cardId, userId, status, rewardPointsEarned, cashbackEarned },
+      });
+      await tx.creditCard.update({
+        where: { id: cardId },
+        data: {
+          rewardPointsBalance: { increment: rewardPointsEarned },
+          cashbackBalance: { increment: cashbackEarned },
+        },
+      });
+      return created;
     });
 
     return serializeStatement(statement);
@@ -198,20 +201,22 @@ export const creditCardsService = {
     const paidAmount = num(statement.paidAmount);
     const status = deriveStatementStatus(totalDue, paidAmount, dueDate);
 
-    const updated = await prisma.creditCardStatement.update({
-      where: { id: statementId },
-      data: { ...input, status },
-    });
-
-    if (rewardDelta !== 0 || cashbackDelta !== 0) {
-      await prisma.creditCard.update({
-        where: { id: cardId },
-        data: {
-          rewardPointsBalance: { increment: rewardDelta },
-          cashbackBalance: { increment: cashbackDelta },
-        },
+    const updated = await prisma.$transaction(async (tx) => {
+      const result = await tx.creditCardStatement.update({
+        where: { id: statementId },
+        data: { ...input, status },
       });
-    }
+      if (rewardDelta !== 0 || cashbackDelta !== 0) {
+        await tx.creditCard.update({
+          where: { id: cardId },
+          data: {
+            rewardPointsBalance: { increment: rewardDelta },
+            cashbackBalance: { increment: cashbackDelta },
+          },
+        });
+      }
+      return result;
+    });
 
     return serializeStatement(updated);
   },
@@ -239,35 +244,55 @@ export const creditCardsService = {
     return payments.map(serializePayment);
   },
 
+  /**
+   * Records a payment against a card (optionally against one statement). The payment row, the
+   * card's outstanding balance and the statement's paid amount are updated in one transaction using
+   * atomic increments, so a failure can't leave them out of sync and concurrent payments can't
+   * overwrite each other's totals.
+   */
   async recordPayment(userId: string, cardId: string, input: CreatePaymentInput) {
-    const card = await requireCard(userId, cardId);
+    await requireCard(userId, cardId);
+    const amount = round2(input.amount);
 
-    let statement: CreditCardStatement | null = null;
-    if (input.statementId) {
-      statement = await prisma.creditCardStatement.findFirst({ where: { id: input.statementId, cardId, userId } });
-      if (!statement) throw AppError.notFound("Statement not found");
-    }
+    const payment = await prisma.$transaction(async (tx) => {
+      if (input.statementId) {
+        const statement = await tx.creditCardStatement.findFirst({ where: { id: input.statementId, cardId, userId } });
+        if (!statement) throw AppError.notFound("Statement not found");
+      }
 
-    const payment = await prisma.creditCardPayment.create({
-      data: {
-        cardId,
-        userId,
-        statementId: statement?.id,
-        amount: input.amount,
-        paidDate: input.paidDate,
-        method: input.method,
-        notes: input.notes,
-      },
+      const created = await tx.creditCardPayment.create({
+        data: {
+          cardId,
+          userId,
+          statementId: input.statementId,
+          amount,
+          paidDate: input.paidDate,
+          method: input.method,
+          notes: input.notes,
+        },
+      });
+
+      const card = await tx.creditCard.update({
+        where: { id: cardId },
+        data: { currentOutstanding: { decrement: amount } },
+        select: { currentOutstanding: true },
+      });
+      // Overpaying (e.g. a refund or advance payment) must not leave a negative outstanding balance.
+      if (num(card.currentOutstanding) < 0) {
+        await tx.creditCard.update({ where: { id: cardId }, data: { currentOutstanding: 0 } });
+      }
+
+      if (input.statementId) {
+        const statement = await tx.creditCardStatement.update({
+          where: { id: input.statementId },
+          data: { paidAmount: { increment: amount } },
+        });
+        const status = deriveStatementStatus(num(statement.totalDue), num(statement.paidAmount), statement.dueDate);
+        await tx.creditCardStatement.update({ where: { id: statement.id }, data: { status } });
+      }
+
+      return created;
     });
-
-    const newOutstanding = Math.max(0, round2(num(card.currentOutstanding) - input.amount));
-    await prisma.creditCard.update({ where: { id: cardId }, data: { currentOutstanding: newOutstanding } });
-
-    if (statement) {
-      const newPaid = round2(num(statement.paidAmount) + input.amount);
-      const status = deriveStatementStatus(num(statement.totalDue), newPaid, statement.dueDate);
-      await prisma.creditCardStatement.update({ where: { id: statement.id }, data: { paidAmount: newPaid, status } });
-    }
 
     return serializePayment(payment);
   },

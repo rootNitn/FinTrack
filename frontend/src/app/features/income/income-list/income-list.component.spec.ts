@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { TEST_PROVIDERS } from '../../../testing/test-providers';
 import { IncomeListComponent } from './income-list.component';
 
 describe('IncomeListComponent', () => {
@@ -8,7 +9,8 @@ describe('IncomeListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [IncomeListComponent]
+      imports: [IncomeListComponent],
+      providers: TEST_PROVIDERS,
     })
     .compileComponents();
 

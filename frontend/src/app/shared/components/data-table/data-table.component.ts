@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import {
-  AfterViewInit,
   Component,
   ContentChild,
   EventEmitter,
@@ -53,7 +52,7 @@ export interface DataTableColumn<T = any> {
   templateUrl: './data-table.component.html',
   styleUrl: './data-table.component.scss'
 })
-export class DataTableComponent<T = any> implements AfterViewInit {
+export class DataTableComponent<T = any> {
   @Input() columns: DataTableColumn<T>[] = [];
   @Input() set rows(value: T[]) {
     this.dataSource.data = value ?? [];
@@ -72,6 +71,9 @@ export class DataTableComponent<T = any> implements AfterViewInit {
   @Input() emptyMessage: string | null = null;
   @Input() emptyActionLabel: string | null = null;
   @Input() rowActionsTemplate: TemplateRef<{ $implicit: T }> | null = null;
+  @Input() rowClickable = false;
+  /** Server-side mode: lets the parent reset the paginator (e.g. back to page 0 after a filter change). */
+  @Input() pageIndex: number | null = null;
 
   /** Opt-in row-selection (checkbox column). When enabled, listen to (selectionChange) for the current selected rows. */
   @Input() selectable = false;
@@ -88,8 +90,21 @@ export class DataTableComponent<T = any> implements AfterViewInit {
   @Output() selectionChange = new EventEmitter<T[]>();
   @Output() emptyAction = new EventEmitter<void>();
 
-  @ViewChild(MatPaginator) paginator?: MatPaginator;
-  @ViewChild(MatSort) sort?: MatSort;
+  // The paginator and sort header live inside @if/@else blocks, so they are created *after* the
+  // first view init (the table starts in its loading state). Attaching them from `ngAfterViewInit`
+  // therefore never happened; setters attach them whenever they actually appear.
+  paginator?: MatPaginator;
+  sort?: MatSort;
+
+  @ViewChild(MatPaginator) set paginatorRef(paginator: MatPaginator | undefined) {
+    this.paginator = paginator;
+    if (!this.serverSide) this.dataSource.paginator = paginator ?? null;
+  }
+
+  @ViewChild(MatSort) set sortRef(sort: MatSort | undefined) {
+    this.sort = sort;
+    if (!this.serverSide) this.dataSource.sort = sort ?? null;
+  }
 
   readonly dataSource = new MatTableDataSource<T>([]);
   readonly searchTerm = signal('');
@@ -141,13 +156,6 @@ export class DataTableComponent<T = any> implements AfterViewInit {
   clearSelection(): void {
     this.selectedMap.set(new Map());
     this.selectionChange.emit([]);
-  }
-
-  ngAfterViewInit(): void {
-    if (!this.serverSide) {
-      if (this.paginator) this.dataSource.paginator = this.paginator;
-      if (this.sort) this.dataSource.sort = this.sort;
-    }
   }
 
   onSearchInput(value: string): void {

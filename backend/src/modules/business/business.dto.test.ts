@@ -3,6 +3,7 @@ import { createJournalEntrySchema } from "./business.accounting.dto";
 import { assertBalancedJournal } from "./business.accounting.service";
 import { createStockMovementSchema } from "./manufacturing.dto";
 import { createSalesInvoiceSchema } from "./sales.dto";
+import { businessReportExportQuerySchema } from "./business-reports.dto";
 
 const uuid = "11111111-1111-4111-8111-111111111111";
 
@@ -44,5 +45,12 @@ describe("business workflow validation", () => {
       dueDate: "2026-09-30",
       lines: [],
     })).toThrow();
+  });
+
+  it("rejects an unparseable or reversed report export range and an unknown format instead of failing with a 500", () => {
+    expect(businessReportExportQuerySchema.safeParse({ from: "garbage" }).success).toBe(false);
+    expect(businessReportExportQuerySchema.safeParse({ from: "2026-02-01", to: "2026-01-01" }).success).toBe(false);
+    expect(businessReportExportQuerySchema.safeParse({ format: "docx" }).success).toBe(false);
+    expect(businessReportExportQuerySchema.parse({ from: "2026-01-01", to: "2026-01-31" }).format).toBe("csv");
   });
 });

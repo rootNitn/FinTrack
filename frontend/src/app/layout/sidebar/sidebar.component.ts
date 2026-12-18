@@ -58,6 +58,7 @@ const NAV_ENTRIES: NavEntry[] = [
       { label: 'FD Calculator', icon: 'savings', route: '/fd/calculator' },
       { label: 'FD Portfolio', icon: 'account_balance_wallet', route: '/fd/portfolio' },
       { label: 'Compare Investments', icon: 'balance', route: '/investment-comparison' },
+      { label: 'Market News', icon: 'newspaper', route: '/news' },
     ],
   },
   {
@@ -80,7 +81,7 @@ const NAV_ENTRIES: NavEntry[] = [
     route: '/health',
     children: [
       { label: 'Body Metrics', icon: 'monitor_weight', route: '/health/body-metrics' },
-      { label: 'Vitals', icon: 'ecg_heart', route: '/health/vitals' },
+      { label: 'Vitals', icon: 'favorite', route: '/health/vitals' },
       { label: 'Workouts', icon: 'fitness_center', route: '/health/workouts' },
       { label: 'Medications', icon: 'medication', route: '/health/medications' },
       { label: 'Appointments', icon: 'event_available', route: '/health/appointments' },
@@ -96,6 +97,7 @@ const NAV_ENTRIES: NavEntry[] = [
     children: [
       { label: 'Tax Calculator', icon: 'calculate', route: '/tax/calculator' },
       { label: 'Tax Filing Workspace', icon: 'rocket_launch', route: '/tax/workspace' },
+      { label: 'File Your ITR (1/2/3/4)', icon: 'assignment_turned_in', route: '/tax/itr-filing' },
       { label: 'Capital Gains', icon: 'trending_up', route: '/tax/capital-gains' },
       { label: 'Advance Tax', icon: 'event_available', route: '/tax/advance-tax' },
       { label: 'Tax Saving Planner', icon: 'savings', route: '/tax/planner' },

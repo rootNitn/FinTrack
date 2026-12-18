@@ -81,9 +81,8 @@ export class AiInsightsComponent implements OnInit {
         this.result.set(result);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: () => {
         this.loading.set(false);
-        this.toast.error(err?.error?.error?.message ?? 'Failed to load AI insights.');
       },
     });
   }

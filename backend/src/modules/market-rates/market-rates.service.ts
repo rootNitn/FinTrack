@@ -1,11 +1,14 @@
 import { prisma } from "../../config/prisma";
 import { logger } from "../../config/logger";
 import { AppError } from "../../utils/app-error";
+import { providerResult, trackJob } from "../../jobs/job-status";
 
 const TROY_OUNCE_GRAMS = 31.1034768;
 const STALE_MS = 24 * 60 * 60 * 1000; // refresh at most once a day per rate
 
 const DISPLAY_ORDER = ["NIFTY50", "SENSEX", "BANKNIFTY", "GOLD", "SILVER"];
+let refreshInProgress: Promise<number> | null = null;
+const displayQuotes = { where: { symbol: { in: DISPLAY_ORDER } } };
 
 interface YahooQuote {
   price: number;
@@ -56,7 +59,44 @@ const INDEX_DEFINITIONS = [
 
 export const marketRatesService = {
   /** Fetches live index/commodity quotes and upserts them into the MarketRate table. */
-  async refreshMarketRates(): Promise<void> {
+  refreshMarketRates(): Promise<number> {
+    refreshInProgress ??= trackJob("marketRates", fetchAndSaveRates, (updated) =>
+      providerResult(updated, DISPLAY_ORDER.length - updated),
+    ).finally(() => {
+      refreshInProgress = null;
+    });
+    return refreshInProgress;
+  },
+
+  /** Returns cached market rates, refreshing first if the cache is empty or more than a day old. */
+  async getLatestRates() {
+    let rates = await prisma.marketRate.findMany(displayQuotes);
+    const isStale = rates.length < DISPLAY_ORDER.length || rates.some((r) => Date.now() - r.asOf.getTime() > STALE_MS);
+
+    if (isStale) {
+      await this.refreshMarketRates();
+      rates = await prisma.marketRate.findMany(displayQuotes);
+    }
+
+    const bySymbol = new Map(rates.map((r) => [r.symbol, r]));
+    if (!DISPLAY_ORDER.some((symbol) => bySymbol.has(symbol))) {
+      throw new AppError("Market rates are temporarily unavailable from the data provider. Please try again later.", 503);
+    }
+    return DISPLAY_ORDER.map((symbol) => bySymbol.get(symbol))
+      .filter((r): r is NonNullable<typeof r> => !!r)
+      .map((r) => ({
+        symbol: r.symbol,
+        label: r.label,
+        unit: r.unit,
+        price: Number(r.price),
+        changeAmount: Number(r.changeAmount),
+        changePercent: Number(r.changePercent),
+        asOf: r.asOf,
+      }));
+  },
+};
+
+async function fetchAndSaveRates(): Promise<number> {
     const results: RateResult[] = [];
 
     await Promise.all([
@@ -93,32 +133,5 @@ export const marketRatesService = {
     }
 
     logger.info({ count: results.length }, "Market rates refreshed");
-  },
-
-  /** Returns cached market rates, refreshing first if the cache is empty or more than a day old. */
-  async getLatestRates() {
-    let rates = await prisma.marketRate.findMany();
-    const isStale = rates.length < DISPLAY_ORDER.length || rates.some((r) => Date.now() - r.asOf.getTime() > STALE_MS);
-
-    if (isStale) {
-      await this.refreshMarketRates();
-      rates = await prisma.marketRate.findMany();
-    }
-
-    const bySymbol = new Map(rates.map((r) => [r.symbol, r]));
-    if (!DISPLAY_ORDER.some((symbol) => bySymbol.has(symbol))) {
-      throw new AppError("Market rates are temporarily unavailable from the data provider. Please try again later.", 503);
-    }
-    return DISPLAY_ORDER.map((symbol) => bySymbol.get(symbol))
-      .filter((r): r is NonNullable<typeof r> => !!r)
-      .map((r) => ({
-        symbol: r.symbol,
-        label: r.label,
-        unit: r.unit,
-        price: Number(r.price),
-        changeAmount: Number(r.changeAmount),
-        changePercent: Number(r.changePercent),
-        asOf: r.asOf,
-      }));
-  },
-};
+    return results.length;
+}

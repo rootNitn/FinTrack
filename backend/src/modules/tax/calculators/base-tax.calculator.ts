@@ -81,7 +81,15 @@ export abstract class BaseTaxCalculator implements TaxCalculator {
     const slabs = rules.slabsByAge[ageCategory] ?? rules.slabsByAge.GENERAL;
     const { total: taxOnSlabIncome, rows: slabTaxBreakdown } = computeSlabTax(taxableIncome, slabs);
 
-    const rebateAmount = computeRebate(taxableIncome, taxOnSlabIncome, rules.rebate);
+    // The Sec 87A income limit is tested on *total income*, which includes capital gains taxed at
+    // special rates (111A / 112 / 112A) and virtual-digital-asset income — even though the rebate
+    // itself only reduces tax on the normal slab income. Testing it on `taxableIncome` alone gave
+    // a full rebate to taxpayers whose total income was well above the limit.
+    const cg = input.capitalGains;
+    const specialRateIncome =
+      Math.max(0, cg.equityStcg) + Math.max(0, cg.equityLtcg) + Math.max(0, cg.debtLtcg) + Math.max(0, cg.propertyGain) + Math.max(0, cg.goldGain) + Math.max(0, cg.cryptoIncome);
+
+    const rebateAmount = computeRebate(taxableIncome + specialRateIncome, taxOnSlabIncome, rules.rebate);
     const taxAfterRebate = Math.max(0, taxOnSlabIncome - rebateAmount);
 
     const taxBeforeRebate = taxOnSlabIncome + capitalGains.totalSpecialRateTax;

@@ -106,7 +106,7 @@ export class FdBankFormComponent {
       },
       error: (err) => {
         this.submitting.set(false);
-        this.errorMessage.set(err?.error?.error?.message ?? 'Failed to save bank.');
+        this.errorMessage.set(err?.error?.message ?? 'Failed to save bank.');
       },
     });
   }

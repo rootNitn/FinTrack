@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { FdCompoundingFrequency, FdDepositType, FdPortfolioStatus } from "@prisma/client";
+import { MAX_MONEY, MONEY_TOO_LARGE } from "../../utils/zod-helpers";
 
 export const createFdPortfolioSchema = z
   .object({
     bankId: z.string().uuid().optional(),
     bankName: z.string().min(1).max(150),
-    amount: z.coerce.number().positive(),
+    amount: z.coerce.number().positive().max(MAX_MONEY, MONEY_TOO_LARGE),
     interestRate: z.coerce.number().positive().max(20),
     depositType: z.nativeEnum(FdDepositType).default("CUMULATIVE"),
     compounding: z.nativeEnum(FdCompoundingFrequency).default("QUARTERLY"),
@@ -29,7 +30,7 @@ export const createFdPortfolioSchema = z
 export const updateFdPortfolioSchema = z.object({
   bankId: z.string().uuid().optional(),
   bankName: z.string().min(1).max(150).optional(),
-  amount: z.coerce.number().positive().optional(),
+  amount: z.coerce.number().positive().max(MAX_MONEY, MONEY_TOO_LARGE).optional(),
   interestRate: z.coerce.number().positive().max(20).optional(),
   depositType: z.nativeEnum(FdDepositType).optional(),
   compounding: z.nativeEnum(FdCompoundingFrequency).optional(),
@@ -52,7 +53,7 @@ export const prematureWithdrawalSchema = z.object({
 });
 
 export const renewFdPortfolioSchema = z.object({
-  tenureValue: z.coerce.number().positive(),
+  tenureValue: z.coerce.number().positive().max(36500),
   tenureUnit: z.enum(["DAYS", "MONTHS", "YEARS"]).default("YEARS"),
   newInterestRate: z.coerce.number().positive().max(20).optional(),
   depositType: z.nativeEnum(FdDepositType).optional(),

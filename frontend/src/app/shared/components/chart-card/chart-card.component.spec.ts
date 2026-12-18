@@ -14,10 +14,15 @@ describe('ChartCardComponent', () => {
 
     fixture = TestBed.createComponent(ChartCardComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('title', 'Spending');
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('shows the empty state when there are no chart options', () => {
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No data available');
   });
 });

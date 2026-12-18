@@ -38,13 +38,13 @@
   (emptyAction)="openCreateDialog()"
 >
   <ng-template #rowActions let-row>
-    <button mat-icon-button (click)="manageRates(row)" matTooltip="Manage Rates">
+    <button mat-icon-button (click)="manageRates(row)" aria-label="Manage rates" matTooltip="Manage Rates">
       <mat-icon>percent</mat-icon>
     </button>
-    <button mat-icon-button (click)="openEditDialog(row)" matTooltip="Edit">
+    <button mat-icon-button (click)="openEditDialog(row)" aria-label="Edit bank" matTooltip="Edit">
       <mat-icon>edit</mat-icon>
     </button>
-    <button mat-icon-button (click)="deleteBank(row)" matTooltip="Delete">
+    <button mat-icon-button (click)="deleteBank(row)" aria-label="Delete bank" matTooltip="Delete">
       <mat-icon>delete</mat-icon>
     </button>
   </ng-template>

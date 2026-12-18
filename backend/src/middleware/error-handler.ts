@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
 import { Prisma } from "@prisma/client";
+import { MulterError } from "multer";
 import { AppError } from "../utils/app-error";
 import { logger } from "../config/logger";
 import { isProduction } from "../config/env";
@@ -50,6 +51,25 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       success: false,
       message: err.message,
       ...(err.details ? { errors: err.details } : {}),
+    });
+  }
+
+  if (err instanceof MulterError) {
+    const tooLarge = err.code === "LIMIT_FILE_SIZE";
+    return res.status(tooLarge ? 413 : 400).json({
+      success: false,
+      message: tooLarge ? "The uploaded file is too large" : `Upload failed: ${err.message}`,
+    });
+  }
+
+  // body-parser / http-errors client errors (malformed JSON, payload too large …) carry their own
+  // 4xx status; without this they would be reported as 500s.
+  const httpError = err as { status?: unknown; statusCode?: unknown; expose?: unknown } | null;
+  const httpStatus = typeof httpError?.status === "number" ? httpError.status : httpError?.statusCode;
+  if (typeof httpStatus === "number" && httpStatus >= 400 && httpStatus < 500 && httpError?.expose === true) {
+    return res.status(httpStatus).json({
+      success: false,
+      message: httpStatus === 413 ? "The request body is too large" : httpStatus === 400 ? "Malformed request body" : (err as Error).message,
     });
   }
 

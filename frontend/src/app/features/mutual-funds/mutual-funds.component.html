@@ -2,26 +2,31 @@
   title="Mutual Funds"
   subtitle="All your mutual fund holdings in one place — grouped by scheme, with XIRR and a performance rating vs category benchmarks."
 >
-  <button mat-stroked-button [disabled]="refreshing()" (click)="refreshPrices()">
+  <button mat-stroked-button [disabled]="loading() || refreshing()" (click)="refreshPrices()">
     <mat-icon [class.animate-spin]="refreshing()">sync</mat-icon>
     Refresh Prices
   </button>
 </app-page-header>
 
+@let dash = dashboard();
 @if (loading()) {
   <div class="space-y-4">
     <app-skeleton-loader height="8rem" />
     <app-skeleton-loader height="20rem" />
   </div>
-} @else if (!dashboard() || dashboard()!.funds.length === 0) {
+} @else if (loadFailed()) {
+  <div class="glass-card space-y-3 p-4" data-testid="mf-load-error">
+    <p role="alert">Couldn’t load your mutual fund holdings.</p>
+    <button mat-stroked-button type="button" (click)="load()">Retry</button>
+  </div>
+} @else if (dash && dash.funds.length === 0) {
   <app-empty-state
     icon="donut_small"
     title="No mutual fund holdings yet"
     message="Add a Mutual Funds investment (or import a broker statement) on the Investments page to see it here."
     data-testid="mf-empty-state"
   />
-} @else {
-  @let dash = dashboard()!;
+} @else if (dash) {
 
   <!-- Summary cards -->
   <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -95,7 +100,7 @@
 
         <p
           class="ml-auto text-xs text-black/50 dark:text-white/50"
-          matTooltip="Each fund's XIRR (money-weighted annualized return) is compared to a live category benchmark CAGR (Large/Mid/Small-cap, Debt or Liquid fund index) when the fund's category is known. Within ±2% of the benchmark counts as 'In line'; more than 2% above is 'Outperforming', more than 2% below is 'Underperforming'. When the category can't be determined yet (click Refresh Prices to classify), the fund is instead rated against fixed absolute-return bands: >12% Good, 6-12% Average, <6% Poor."
+          matTooltip="Ratings compare XIRR (money-weighted annualized return) with the latest saved category benchmark. Within ±2 percentage points is 'In line'. When benchmark data is unavailable, ratings use absolute-return bands: above 12% is Good, 6–12% is Average, and below 6% is Poor."
           matTooltipClass="max-w-xs"
         >
           <mat-icon class="!text-sm align-middle">info</mat-icon> Rating &amp; benchmark methodology
@@ -134,7 +139,10 @@
                 </td>
                 <td class="py-2 pr-3 text-right">{{ formatPercent(fund.xirrPercent) }}</td>
                 <td class="py-2 pr-3 text-right text-black/70 dark:text-white/70">
-                  {{ fund.benchmarkPercent !== null ? formatPercent(fund.benchmarkPercent) : '—' }}
+                  {{ fund.benchmarkPercent !== null ? formatPercent(fund.benchmarkPercent) : 'Unavailable' }}
+                  @if (fund.benchmarkIsStale) {
+                    <small class="block" [matTooltip]="'Last updated ' + (fund.benchmarkAsOf | date: 'mediumDate' : 'UTC')">Stale</small>
+                  }
                 </td>
                 <td class="py-2 pr-3">
                   @if (fund.rating) {
@@ -177,7 +185,13 @@
                 <div><p class="text-black/50 dark:text-white/50">Current value</p><p class="mt-0.5 font-semibold">{{ currency(fund.currentValue) }}</p></div>
                 <div><p class="text-black/50 dark:text-white/50">Gain / loss</p><p class="mt-0.5 font-medium" [class.text-emerald-600]="fund.profit >= 0" [class.text-rose-600]="fund.profit < 0">{{ currency(fund.profit) }} · {{ formatPercent(fund.profitPercent) }}</p></div>
                 <div><p class="text-black/50 dark:text-white/50">XIRR</p><p class="mt-0.5 font-medium">{{ formatPercent(fund.xirrPercent) }}</p></div>
-                <div><p class="text-black/50 dark:text-white/50">Benchmark</p><p class="mt-0.5 font-medium">{{ fund.benchmarkPercent !== null ? formatPercent(fund.benchmarkPercent) : '—' }}</p></div>
+                <div>
+                  <p class="text-black/50 dark:text-white/50">Benchmark</p>
+                  <p class="mt-0.5 font-medium">{{ fund.benchmarkPercent !== null ? formatPercent(fund.benchmarkPercent) : 'Unavailable' }}</p>
+                  @if (fund.benchmarkIsStale) {
+                    <small>Stale · {{ fund.benchmarkAsOf | date: 'mediumDate' : 'UTC' }}</small>
+                  }
+                </div>
                 @if (fund.longTermValue > 0 || fund.shortTermValue > 0) {
                   <div><p class="text-black/50 dark:text-white/50">Long-term holding</p><p class="mt-0.5 font-medium">{{ fund.longTermPercent }}%</p></div>
                 }

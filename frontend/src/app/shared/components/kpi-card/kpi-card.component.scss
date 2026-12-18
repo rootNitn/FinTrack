@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  /* Lets the card react to the width it is given (grid columns vary from 1 to 7), not to the screen. */
+  container-type: inline-size;
+}
+
+/* Cards in one grid row share a height. */
+.kpi {
+  height: 100%;
+}
+
+/* Figures and labels wrap instead of being cut off with an ellipsis. */
+.kpi-label,
+.kpi-value {
+  overflow-wrap: anywhere;
+}
+
+.kpi-value {
+  line-height: 1.25;
+}
+
+/* In a narrow column the icon moves above the text so the figure gets the full card width. */
+@container (max-width: 200px) {
+  .kpi {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+
+  .kpi-body {
+    width: 100%;
+    flex: none;
+  }
+
+  .kpi-value {
+    font-size: clamp(0.95rem, 11cqw, 1.25rem);
+  }
+}

@@ -1,0 +1,163 @@
+<app-page-header title="Market News" [subtitle]="subtitle()" />
+<app-background-status group="news" [refreshing]="loading()" />
+
+<div class="mb-4 flex flex-col gap-3">
+  <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:flex-wrap md:overflow-visible" role="group" aria-label="News categories">
+    @for (option of categories; track option.label) {
+      <button
+        type="button"
+        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black/60 dark:focus-visible:ring-white/80"
+        [attr.aria-pressed]="category() === option.value"
+        [ngClass]="
+          category() === option.value
+            ? 'border-primary bg-primary text-white'
+            : 'border-black/15 text-black/70 hover:bg-black/5 dark:border-white/20 dark:text-white/80 dark:hover:bg-white/10'
+        "
+        (click)="selectCategory(option.value)"
+      >
+        <mat-icon class="!h-[18px] !w-[18px] !text-[18px]" aria-hidden="true">{{ option.icon }}</mat-icon>
+        {{ option.label }}
+      </button>
+    }
+  </div>
+
+  <label class="relative block max-w-md">
+    <span class="sr-only">Search headlines</span>
+    <mat-icon class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-black/40 dark:text-white/40" aria-hidden="true">search</mat-icon>
+    <input
+      type="search"
+      maxlength="80"
+      placeholder="Search headlines"
+      autocomplete="off"
+      class="w-full rounded-lg border border-black/15 bg-transparent py-2 pl-10 pr-3 text-sm outline-none focus:border-primary dark:border-white/20"
+      [value]="searchText()"
+      (input)="onSearch($any($event.target).value)"
+    />
+  </label>
+</div>
+
+@if (loading()) {
+  <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-busy="true" aria-label="Loading headlines">
+    @for (i of skeletonCards; track i) {
+      <div class="glass-card overflow-hidden">
+        <app-skeleton-loader height="10.5rem" />
+        <div class="flex flex-col gap-2 p-4">
+          <app-skeleton-loader width="40%" height="0.75rem" />
+          <app-skeleton-loader height="1rem" />
+          <app-skeleton-loader width="80%" height="1rem" />
+        </div>
+      </div>
+    }
+  </div>
+} @else if (failed() && !items().length) {
+  <app-empty-state icon="cloud_off" title="Couldn't load the news" message="Check your connection and try again." actionLabel="Try again" (action)="reload()" />
+} @else if (!items().length) {
+  @if (query()) {
+    <app-empty-state icon="search" title="No matching headlines" [message]="'Nothing found for “' + query() + '”. Try a different word or category.'" />
+  } @else {
+    <app-empty-state icon="newspaper" title="No headlines yet" message="News refreshes every couple of hours. Check back shortly." actionLabel="Refresh" (action)="reload()" />
+  }
+} @else {
+  @if (featured(); as lead) {
+    <article class="glass-card group relative mb-5 grid overflow-hidden transition-shadow duration-200 focus-within:ring-2 focus-within:ring-primary hover:shadow-xl md:grid-cols-5">
+      <div class="relative aspect-video md:col-span-3 md:aspect-auto md:min-h-[18rem]">
+        <ng-container *ngTemplateOutlet="picture; context: { $implicit: lead, large: true }" />
+        <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+          <mat-icon class="!h-3.5 !w-3.5 !text-sm" aria-hidden="true">bolt</mat-icon> Top story
+        </span>
+      </div>
+      <div class="flex flex-col justify-center gap-3 p-5 md:col-span-2 md:p-7">
+        <span class="w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{{ categoryLabels[lead.category] }}</span>
+        <h2 class="m-0 text-xl font-semibold leading-snug md:text-2xl">
+          <a [href]="lead.url" target="_blank" rel="noopener noreferrer" class="text-inherit no-underline after:absolute after:inset-0 group-hover:underline focus-visible:underline">
+            {{ lead.title }}
+            <span class="sr-only">(opens {{ lead.source }} in a new tab)</span>
+          </a>
+        </h2>
+        @if (lead.summary) {
+          <p class="m-0 line-clamp-4 text-sm text-black/65 dark:text-white/65">{{ lead.summary }}</p>
+        }
+        <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-black/55 dark:text-white/55">
+          <span class="font-semibold">{{ lead.source }}</span>
+          <span aria-hidden="true">·</span>
+          <time [attr.datetime]="lead.publishedAt" [title]="fullDate(lead.publishedAt)">{{ timeAgo(lead.publishedAt) }}</time>
+          <span class="ml-auto inline-flex items-center gap-1 font-medium text-primary">
+            Read story <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">open_in_new</mat-icon>
+          </span>
+        </div>
+      </div>
+    </article>
+  }
+
+  <ul class="m-0 grid list-none gap-4 p-0 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-label="Headlines">
+    @for (item of gridItems(); track item.id) {
+      <li class="flex">
+        <article class="glass-card group relative flex w-full flex-col overflow-hidden transition duration-200 focus-within:ring-2 focus-within:ring-primary hover:-translate-y-0.5 hover:shadow-xl">
+          <div class="relative aspect-video shrink-0">
+            <ng-container *ngTemplateOutlet="picture; context: { $implicit: item, large: false }" />
+            <span class="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+              {{ categoryLabels[item.category] }}
+            </span>
+          </div>
+          <div class="flex flex-1 flex-col gap-2 p-4">
+            <h2 class="m-0 line-clamp-3 text-base font-semibold leading-snug">
+              <a [href]="item.url" target="_blank" rel="noopener noreferrer" class="text-inherit no-underline after:absolute after:inset-0 group-hover:underline focus-visible:underline">
+                {{ item.title }}
+                <span class="sr-only">(opens {{ item.source }} in a new tab)</span>
+              </a>
+            </h2>
+            @if (item.summary) {
+              <p class="m-0 line-clamp-2 text-sm text-black/65 dark:text-white/65">{{ item.summary }}</p>
+            }
+            <div class="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-black/55 dark:text-white/55">
+              <span class="inline-flex min-w-0 items-center gap-1.5">
+                <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary" aria-hidden="true">{{ sourceInitial(item.source) }}</span>
+                <span class="truncate font-medium">{{ item.source }}</span>
+              </span>
+              <time class="shrink-0" [attr.datetime]="item.publishedAt" [title]="fullDate(item.publishedAt)">{{ timeAgo(item.publishedAt) }}</time>
+            </div>
+          </div>
+        </article>
+      </li>
+    }
+  </ul>
+
+  <div class="mt-5 flex flex-col items-center gap-2">
+    <p class="text-xs text-black/50 dark:text-white/50" aria-live="polite">Showing {{ items().length }} of {{ total() }} headlines</p>
+    @if (hasMore()) {
+      <button mat-stroked-button type="button" (click)="loadMore()" [disabled]="loadingMore()">
+        @if (loadingMore()) {
+          <span class="inline-flex items-center gap-2"><mat-icon class="animate-spin">autorenew</mat-icon> Loading…</span>
+        } @else {
+          Load more
+        }
+      </button>
+    }
+  </div>
+}
+
+<p class="mt-8 text-xs text-black/50 dark:text-white/50">
+  Headlines, summaries and pictures belong to their publishers; open a story to read it on their site. News is for information only and is not investment advice.
+</p>
+
+<!-- The story picture, or a topic-coloured tile when the feed has none or the picture cannot be loaded. -->
+<ng-template #picture let-item let-large="large">
+  <div class="absolute inset-0 overflow-hidden bg-gradient-to-br" [ngClass]="gradientOf(item.category)">
+    @if (showsPicture(item)) {
+      <img
+        class="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        [src]="item.imageUrl"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+        (error)="markImageBroken(item.id)"
+      />
+    } @else {
+      <div class="flex h-full w-full flex-col items-center justify-center gap-1 text-white">
+        <mat-icon class="opacity-90" [ngClass]="large ? '!h-16 !w-16 !text-[64px]' : '!h-12 !w-12 !text-5xl'" aria-hidden="true">{{ iconOf(item.category) }}</mat-icon>
+        <span class="px-3 text-center text-xs font-semibold uppercase tracking-wider text-white/85">{{ item.source }}</span>
+      </div>
+    }
+  </div>
+</ng-template>

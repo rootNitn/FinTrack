@@ -5,6 +5,7 @@ import { AuthenticatedRequest } from "../../middleware/auth";
 import { AppError } from "../../utils/app-error";
 import { businessService } from "./business.service";
 import { businessAccountingService } from "./business.accounting.service";
+import { businessSampleService } from "./business-sample.service";
 import { manufacturingService } from "./manufacturing.service";
 import { salesService } from "./sales.service";
 import { retailService } from "./retail.service";
@@ -138,7 +139,7 @@ export const businessController = {
     sendSuccess(res, await salesService.creditNotes(userId(req), req.params.businessId));
   }),
   retailCatalogue: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
-    sendSuccess(res, await retailService.catalogue(userId(req), req.params.businessId, { search: typeof req.query.search === "string" ? req.query.search : undefined, category: typeof req.query.category === "string" ? req.query.category : undefined, lowStockOnly: req.query.lowStockOnly === "true" }));
+    sendSuccess(res, await retailService.catalogue(userId(req), req.params.businessId, { search: typeof req.query.search === "string" ? req.query.search : undefined, category: typeof req.query.category === "string" ? req.query.category : undefined, lowStockOnly: (req.query.lowStockOnly as unknown) === true }));
   }),
   retailSummary: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     sendSuccess(res, await retailService.summary(userId(req), req.params.businessId));
@@ -233,6 +234,12 @@ export const businessController = {
   }),
   migrateLegacy: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     sendSuccess(res, await businessAccountingService.migrateLegacyEntries(userId(req)));
+  }),
+  createSample: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    sendSuccess(res, await businessSampleService.createSample(userId(req)));
+  }),
+  removeSample: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    sendSuccess(res, await businessSampleService.removeSample(userId(req), req.params.businessId));
   }),
   dashboard: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     sendSuccess(res, await businessService.dashboard(userId(req)));

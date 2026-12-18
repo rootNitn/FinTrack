@@ -15,10 +15,10 @@
   (emptyAction)="openCreateDialog()"
 >
   <ng-template #rowActions let-row>
-    <button mat-icon-button (click)="openEditDialog(row)" matTooltip="Edit">
+    <button mat-icon-button (click)="openEditDialog(row)" aria-label="Edit family member" matTooltip="Edit">
       <mat-icon>edit</mat-icon>
     </button>
-    <button mat-icon-button (click)="deleteMember(row)" matTooltip="Delete">
+    <button mat-icon-button (click)="deleteMember(row)" aria-label="Delete family member" matTooltip="Delete">
       <mat-icon class="text-loss">delete</mat-icon>
     </button>
   </ng-template>

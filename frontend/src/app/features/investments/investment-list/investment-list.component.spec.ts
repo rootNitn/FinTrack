@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { TEST_PROVIDERS } from '../../../testing/test-providers';
 import { InvestmentListComponent } from './investment-list.component';
 
 describe('InvestmentListComponent', () => {
@@ -8,7 +9,8 @@ describe('InvestmentListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [InvestmentListComponent]
+      imports: [InvestmentListComponent],
+      providers: TEST_PROVIDERS,
     })
     .compileComponents();
 

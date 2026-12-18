@@ -19,6 +19,7 @@
   [loading]="loading()"
   emptyTitle="No health reports uploaded yet"
   emptyMessage="Upload a lab report (PDF, image or Excel/CSV) to automatically extract test values."
+  [rowClickable]="true"
   (rowClick)="openReport($event)"
 >
   <ng-template #rowActions let-row>
@@ -26,7 +27,7 @@
       <a mat-icon-button [routerLink]="['/health/reports', row.id]" matTooltip="View details">
         <mat-icon>visibility</mat-icon>
       </a>
-      <button mat-icon-button (click)="remove(row)" matTooltip="Delete">
+      <button mat-icon-button (click)="remove(row)" aria-label="Delete report" matTooltip="Delete">
         <mat-icon class="text-loss">delete</mat-icon>
       </button>
     </span>

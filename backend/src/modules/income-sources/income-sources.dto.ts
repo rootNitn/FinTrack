@@ -1,18 +1,19 @@
 import { z } from "zod";
+import { looseBoolean, MAX_MONEY, MONEY_TOO_LARGE } from "../../utils/zod-helpers";
 import { IncomeSourceGrowthPotential, IncomeSourceMode, IncomeSourceStability } from "@prisma/client";
 
 const sourceFields = z.object({
   name: z.string().trim().min(1).max(120),
   type: z.string().trim().min(1).max(60),
   incomeMode: z.nativeEnum(IncomeSourceMode).default("ACTIVE"),
-  monthlyAverageAmount: z.coerce.number().nonnegative(),
-  annualAmount: z.coerce.number().nonnegative().nullable().optional(),
+  monthlyAverageAmount: z.coerce.number().nonnegative().max(MAX_MONEY, MONEY_TOO_LARGE),
+  annualAmount: z.coerce.number().nonnegative().max(MAX_MONEY, MONEY_TOO_LARGE).nullable().optional(),
   frequency: z.string().trim().min(1).max(30).default("MONTHLY"),
   stability: z.nativeEnum(IncomeSourceStability).default("MEDIUM"),
   growthPotential: z.nativeEnum(IncomeSourceGrowthPotential).default("MEDIUM"),
   startDate: z.coerce.date(),
   endDate: z.coerce.date().nullable().optional(),
-  isActive: z.coerce.boolean().default(true),
+  isActive: looseBoolean().default(true),
   notes: z.string().max(1000).nullable().optional(),
 });
 

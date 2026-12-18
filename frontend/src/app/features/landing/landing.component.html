@@ -9,28 +9,32 @@
       {{ appName }}
     </a>
 
-    <nav class="hidden items-center gap-8 text-sm font-medium text-black/70 dark:text-white/70 md:flex">
+    <nav class="hidden items-center gap-8 text-sm font-medium text-black/70 dark:text-white/70 lg:flex">
       <a href="#features" class="transition hover:text-primary">Features</a>
+      <a href="#health" class="transition hover:text-primary">Health</a>
+      <a href="#news" class="transition hover:text-primary">News</a>
       <a href="#how-it-works" class="transition hover:text-primary">How It Works</a>
       <a href="#pricing" class="transition hover:text-primary">Pricing</a>
       <a href="#security" class="transition hover:text-primary">Security</a>
       <a href="#faq" class="transition hover:text-primary">FAQ</a>
     </nav>
 
-    <div class="hidden items-center gap-3 md:flex">
+    <div class="hidden items-center gap-3 lg:flex">
       <a routerLink="/auth/login" class="rounded-lg px-4 py-2 text-sm font-medium text-black/70 transition hover:text-primary dark:text-white/70">Sign In</a>
       <a routerLink="/auth/register" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90">Get Started Free</a>
     </div>
 
-    <button type="button" class="flex h-10 w-10 items-center justify-center rounded-lg text-black/70 md:hidden dark:text-white/70"
+    <button type="button" class="flex h-10 w-10 items-center justify-center rounded-lg text-black/70 lg:hidden dark:text-white/70"
             (click)="toggleMobileMenu()" aria-label="Toggle navigation menu">
       <mat-icon>{{ mobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
     </button>
   </div>
 
   @if (mobileMenuOpen()) {
-    <div class="flex flex-col gap-1 border-t border-black/5 bg-white px-4 py-3 text-sm font-medium md:hidden dark:border-white/10 dark:bg-slate-900">
+    <div class="flex flex-col gap-1 border-t border-black/5 bg-white px-4 py-3 text-sm font-medium lg:hidden dark:border-white/10 dark:bg-slate-900">
       <a href="#features" class="rounded-lg px-3 py-2" (click)="closeMobileMenu()">Features</a>
+      <a href="#health" class="rounded-lg px-3 py-2" (click)="closeMobileMenu()">Health</a>
+      <a href="#news" class="rounded-lg px-3 py-2" (click)="closeMobileMenu()">News</a>
       <a href="#how-it-works" class="rounded-lg px-3 py-2" (click)="closeMobileMenu()">How It Works</a>
       <a href="#pricing" class="rounded-lg px-3 py-2" (click)="closeMobileMenu()">Pricing</a>
       <a href="#security" class="rounded-lg px-3 py-2" (click)="closeMobileMenu()">Security</a>
@@ -50,14 +54,14 @@
     <div class="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
       <div appRevealOnScroll>
         <h1 class="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-          Take Control of Your Money.<br />
-          <span class="text-primary">Build Your Financial Future.</span>
+          Your Health.<br />
+          <span class="text-primary">Your Money. One Clearer Picture.</span>
         </h1>
         <p class="mt-5 text-lg text-black/70 dark:text-white/70">
-          One simple place to track your money, investments, goals, income, and financial progress.
+          One personal dashboard for your wellbeing and your finances.
         </p>
         <p class="mt-3 max-w-xl text-base text-black/60 dark:text-white/60">
-          Understand where your money goes, grow your investments, and build a clearer path toward financial independence.
+          Track health routines, vitals, medications and appointments alongside income, spending, investments and goals.
         </p>
 
         <div class="mt-8 flex flex-wrap items-center gap-4">
@@ -80,7 +84,7 @@
       <div appRevealOnScroll class="hero-mockup relative">
         <div class="glass-card space-y-4 p-5">
           <div class="flex items-center justify-between">
-            <p class="text-sm font-semibold text-black/60 dark:text-white/60">Financial Snapshot</p>
+            <p class="text-sm font-semibold text-black/60 dark:text-white/60">Personal Snapshot</p>
             <span class="rounded-full bg-black/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-black/50 dark:bg-white/10 dark:text-white/50">Demo preview</span>
           </div>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -115,6 +119,14 @@
               <p class="text-xs font-medium text-profit">Secure</p>
             </div>
           </div>
+          <div class="border-t border-black/10 pt-3 dark:border-white/10">
+            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-black/50 dark:text-white/50">Wellbeing today · demo</p>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="glass-card p-3"><p class="text-[11px] uppercase tracking-wide text-black/50 dark:text-white/50">Water</p><p class="mt-1 text-lg font-semibold">1.6 L</p><p class="text-xs text-black/50 dark:text-white/50">of 2 L target</p></div>
+              <div class="glass-card p-3"><p class="text-[11px] uppercase tracking-wide text-black/50 dark:text-white/50">Sleep</p><p class="mt-1 text-lg font-semibold">7.5 hrs</p><p class="text-xs text-black/50 dark:text-white/50">last night</p></div>
+              <div class="glass-card p-3"><p class="text-[11px] uppercase tracking-wide text-black/50 dark:text-white/50">Habits</p><p class="mt-1 text-lg font-semibold">3 / 4</p><p class="text-xs text-black/50 dark:text-white/50">today</p></div>
+            </div>
+          </div>
           <div class="glass-card p-3">
             <app-chart-card title="Net Worth Growth (demo)" [options]="netWorthDemoOptions" height="150px" />
           </div>
@@ -126,7 +138,7 @@
   <!-- ============================= TRUST STRIP ============================= -->
   <section class="border-y border-black/5 bg-white/60 px-4 py-12 sm:px-6 lg:px-8 dark:border-white/10 dark:bg-white/5">
     <div class="mx-auto max-w-7xl" appRevealOnScroll>
-      <h2 class="text-center text-xl font-semibold sm:text-2xl">Everything you need to understand your financial life</h2>
+      <h2 class="text-center text-xl font-semibold sm:text-2xl">A more complete view of everyday life</h2>
       <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
         @for (item of trustPoints; track item.title) {
           <div class="glass-card p-5 text-center transition hover:-translate-y-1">
@@ -144,9 +156,8 @@
     <div class="mx-auto max-w-5xl text-center" appRevealOnScroll>
       <h2 class="text-3xl font-bold sm:text-4xl">Your financial life shouldn't be scattered everywhere.</h2>
       <p class="mx-auto mt-4 max-w-2xl text-black/60 dark:text-white/60">
-        Expenses in one app. Investments in another. Bank balances somewhere else. Credit cards tracked manually.
-        Goals in spreadsheets. Tax calculations in another tool. No clear picture of net worth, and no understanding
-        of financial progress.
+        Health notes in one place. Water, sleep and habits in another. Expenses in an app, appointments in a calendar,
+        and goals in a spreadsheet. LifeTrack brings daily wellbeing and financial planning into one personal workspace.
       </p>
 
       <div class="mt-12 flex flex-col items-center gap-6 sm:flex-row sm:justify-center sm:gap-10">
@@ -162,7 +173,7 @@
         <div class="glass-card w-full max-w-xs border-2 border-primary/30 p-6 sm:w-64">
           <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-primary">After</p>
           <p class="flex items-center gap-2 text-left text-sm font-semibold">
-            <mat-icon class="!text-base !h-4 !w-4 text-profit">check_circle</mat-icon>One Financial Dashboard
+            <mat-icon class="!text-base !h-4 !w-4 text-profit">check_circle</mat-icon>One Personal Dashboard
           </p>
         </div>
       </div>
@@ -172,7 +183,7 @@
   <!-- ============================= FEATURES ============================= -->
   <section id="features" class="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-7xl">
-      <h2 appRevealOnScroll class="text-center text-3xl font-bold sm:text-4xl">Everything you need to manage your financial life</h2>
+      <h2 appRevealOnScroll class="text-center text-3xl font-bold sm:text-4xl">Tools for your health, money and everyday plans</h2>
       <div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         @for (feature of featureCards; track feature.title) {
           <div appRevealOnScroll class="glass-card p-5 transition hover:-translate-y-1 hover:shadow-lg">
@@ -181,8 +192,62 @@
             </div>
             <h3 class="mt-4 font-semibold">{{ feature.title }}</h3>
             <p class="mt-1 text-sm text-black/60 dark:text-white/60">{{ feature.description }}</p>
+            @if (feature.title === 'Android App (In Development)') {
+              <a class="mt-4 inline-flex flex-col items-start gap-1 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                 [href]="playStoreUrl" target="_blank" rel="noopener noreferrer" aria-label="LifeTrack on Google Play, coming soon">
+                <span class="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#202124] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#303134]">
+                  <mat-icon aria-hidden="true">play_arrow</mat-icon> Google Play
+                </span>
+                <span class="text-xs text-black/55 dark:text-white/55">Coming soon · listing link ready for launch</span>
+              </a>
+            }
           </div>
         }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= HEALTH & WELLNESS ============================= -->
+  <section id="health" class="scroll-mt-24 bg-[#eaf4ef] px-4 py-20 sm:px-6 lg:px-8 dark:bg-emerald-950/25">
+    <div class="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+      <div appRevealOnScroll>
+        <p class="text-sm font-semibold uppercase tracking-wide text-emerald-800 dark:text-emerald-300">Wellbeing, day by day</p>
+        <h2 class="mt-3 text-3xl font-bold sm:text-4xl">Care for your health, not just your finances.</h2>
+        <p class="mt-4 text-black/65 dark:text-white/70">
+          Keep your wellness routines and health records together. Log how you feel, notice patterns over time,
+          and keep the small daily commitments you set for yourself visible.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a routerLink="/auth/register" class="inline-flex items-center gap-2 rounded-lg bg-emerald-800 px-5 py-3 font-semibold text-white transition hover:bg-emerald-900 dark:bg-emerald-600 dark:hover:bg-emerald-500">
+            Start your health tracker <mat-icon>arrow_forward</mat-icon>
+          </a>
+          <a href="#features" class="inline-flex items-center gap-2 rounded-lg border border-emerald-900/20 px-5 py-3 font-semibold text-emerald-950 dark:border-white/20 dark:text-white">
+            Explore all features
+          </a>
+        </div>
+      </div>
+
+      <div appRevealOnScroll class="divide-y divide-emerald-900/10 dark:divide-white/10">
+        <article class="flex gap-4 py-5 first:pt-0">
+          <mat-icon class="shrink-0 text-emerald-800 dark:text-emerald-300">monitor_heart</mat-icon>
+          <div><h3 class="font-semibold">Vitals and body metrics</h3><p class="mt-1 text-sm text-black/60 dark:text-white/65">Record blood pressure, heart rate, blood sugar, weight and other measurements, then review trends over time.</p></div>
+        </article>
+        <article class="flex gap-4 py-5">
+          <mat-icon class="shrink-0 text-emerald-800 dark:text-emerald-300">water_drop</mat-icon>
+          <div><h3 class="font-semibold">Daily wellness and habits</h3><p class="mt-1 text-sm text-black/60 dark:text-white/65">Log water, sleep and steps. Set your own daily habits, like 2 L of water or a consistent bedtime, and mark each day complete.</p></div>
+        </article>
+        <article class="flex gap-4 py-5">
+          <mat-icon class="shrink-0 text-emerald-800 dark:text-emerald-300">fitness_center</mat-icon>
+          <div><h3 class="font-semibold">Workouts and health goals</h3><p class="mt-1 text-sm text-black/60 dark:text-white/65">Keep a workout history and track goals for activity, steps, sleep, water and weight.</p></div>
+        </article>
+        <article class="flex gap-4 py-5">
+          <mat-icon class="shrink-0 text-emerald-800 dark:text-emerald-300">medical_services</mat-icon>
+          <div><h3 class="font-semibold">Medication and appointments</h3><p class="mt-1 text-sm text-black/60 dark:text-white/65">Organize medication schedules, dose logs and doctor appointments with reminders.</p></div>
+        </article>
+        <article class="flex gap-4 py-5 last:pb-0">
+          <mat-icon class="shrink-0 text-emerald-800 dark:text-emerald-300">science</mat-icon>
+          <div><h3 class="font-semibold">Lab reports and comparisons</h3><p class="mt-1 text-sm text-black/60 dark:text-white/65">Save extracted test results, review reference-range flags and compare results across reports.</p></div>
+        </article>
       </div>
     </div>
   </section>
@@ -190,11 +255,10 @@
   <!-- ============================= KEY DIFFERENTIATOR ============================= -->
   <section class="bg-white/60 px-4 py-20 sm:px-6 lg:px-8 dark:bg-white/5">
     <div class="mx-auto max-w-5xl text-center" appRevealOnScroll>
-      <h2 class="text-3xl font-bold sm:text-4xl">Don't just track your money. Understand your progress.</h2>
+      <h2 class="text-3xl font-bold sm:text-4xl">Don't just track. Understand your progress.</h2>
       <p class="mx-auto mt-4 max-w-2xl text-black/60 dark:text-white/60">
-        Most finance apps stop at "You spent ₹50,000." {{ appName }} helps answer why — how much you're saving,
-        how diversified your income is, how strong your financial position is, what's holding you back, and how
-        close you are to financial independence.
+        Bring together everyday health routines and financial records. See what you are tracking, notice your progress,
+        and decide what to focus on next — from a wellness habit to a savings goal.
       </p>
 
       <div class="mt-12 flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-4">
@@ -371,6 +435,80 @@
     </div>
   </section>
 
+  <!-- ============================= MARKET NEWS ============================= -->
+  <section id="news" class="scroll-mt-24 bg-[#eef1fb] px-4 py-20 sm:px-6 lg:px-8 dark:bg-indigo-950/25">
+    <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+      <div appRevealOnScroll>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
+          <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">newspaper</mat-icon> Market News
+        </span>
+        <h2 class="mt-3 text-3xl font-bold sm:text-4xl">Stay on top of the markets, right beside your money.</h2>
+        <p class="mt-4 text-black/60 dark:text-white/60">
+          Daily headlines on the things that move your portfolio, gathered from leading Indian business publishers in one clean, photo-rich feed.
+        </p>
+        <ul class="mb-0 mt-6 list-none space-y-3 p-0 text-sm text-black/70 dark:text-white/70">
+          @for (point of newsHighlights; track point) {
+            <li class="flex items-start gap-2">
+              <mat-icon class="mt-0.5 !h-5 !w-5 shrink-0 !text-xl text-profit" aria-hidden="true">check_circle</mat-icon>
+              <span>{{ point }}</span>
+            </li>
+          }
+        </ul>
+        <div class="mt-6 flex flex-wrap gap-2" aria-label="News topics">
+          @for (topic of newsTopics; track topic) {
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/70 px-3 py-1 text-xs font-medium text-black/70 dark:border-white/15 dark:bg-white/5 dark:text-white/75">
+              <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">{{ newsStyles[topic].icon }}</mat-icon>
+              {{ newsLabels[topic] }}
+            </span>
+          }
+        </div>
+        <a routerLink="/news" class="mt-7 inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+          Explore Market News <mat-icon class="!text-base !h-4 !w-4">arrow_forward</mat-icon>
+        </a>
+        <p class="mt-4 text-xs text-black/50 dark:text-white/50">
+          Stories open on the publisher's own site. News is for information only and is not investment advice.
+        </p>
+      </div>
+
+      <!-- Preview mirrors the in-app layout: a top story followed by a card grid. Headlines are made up. -->
+      <div appRevealOnScroll class="glass-card space-y-4 p-4 sm:p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-semibold text-black/60 dark:text-white/60">Market News</p>
+          <span class="rounded-full bg-black/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-black/50 dark:bg-white/10 dark:text-white/50">Demo preview</span>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-black/5 bg-white/70 sm:grid sm:grid-cols-5 dark:border-white/10 dark:bg-white/5">
+          <div class="relative flex h-36 items-center justify-center bg-gradient-to-br sm:col-span-2 sm:h-auto" [ngClass]="newsStyles[demoNewsLead.category].gradient">
+            <mat-icon class="!h-14 !w-14 !text-[56px] text-white/90" aria-hidden="true">{{ newsStyles[demoNewsLead.category].icon }}</mat-icon>
+            <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+              <mat-icon class="!h-3.5 !w-3.5 !text-sm" aria-hidden="true">bolt</mat-icon> Top story
+            </span>
+          </div>
+          <div class="flex flex-col justify-center gap-2 p-4 sm:col-span-3">
+            <span class="w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{{ newsLabels[demoNewsLead.category] }}</span>
+            <p class="m-0 text-base font-semibold leading-snug">{{ demoNewsLead.headline }}</p>
+            <p class="m-0 text-xs text-black/55 dark:text-white/55">{{ demoNewsLead.time }}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+          @for (story of demoNewsStories; track story.headline) {
+            <div class="flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white/70 dark:border-white/10 dark:bg-white/5">
+              <div class="relative flex h-20 items-center justify-center bg-gradient-to-br" [ngClass]="newsStyles[story.category].gradient">
+                <mat-icon class="!h-9 !w-9 !text-4xl text-white/90" aria-hidden="true">{{ newsStyles[story.category].icon }}</mat-icon>
+                <span class="absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">{{ newsLabels[story.category] }}</span>
+              </div>
+              <div class="flex flex-1 flex-col gap-1.5 p-3">
+                <p class="m-0 line-clamp-3 text-sm font-semibold leading-snug">{{ story.headline }}</p>
+                <p class="m-0 mt-auto pt-1 text-xs text-black/55 dark:text-white/55">{{ story.time }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============================= SECURITY ============================= -->
   <section id="security" class="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-6xl">
@@ -392,7 +530,7 @@
   <!-- ============================= HOW IT WORKS ============================= -->
   <section id="how-it-works" class="scroll-mt-24 bg-white/60 px-4 py-20 sm:px-6 lg:px-8 dark:bg-white/5">
     <div class="mx-auto max-w-6xl">
-      <h2 appRevealOnScroll class="text-center text-3xl font-bold sm:text-4xl">Start Your Financial Journey</h2>
+      <h2 appRevealOnScroll class="text-center text-3xl font-bold sm:text-4xl">Make room for healthier routines and clearer finances</h2>
       <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         @for (item of howItWorksSteps; track item.step) {
           <div appRevealOnScroll class="glass-card p-6">
@@ -403,8 +541,8 @@
         }
       </div>
       <div class="mt-10 text-center">
-        <a routerLink="/auth/register" class="rounded-xl bg-primary px-6 py-3 font-semibold text-white shadow-glass transition hover:opacity-90">
-          Start Your Financial Journey →
+          <a routerLink="/auth/register" class="rounded-xl bg-primary px-6 py-3 font-semibold text-white shadow-glass transition hover:opacity-90">
+          Get Started Free →
         </a>
       </div>
     </div>
@@ -514,8 +652,8 @@
   <!-- ============================= FINAL CTA ============================= -->
   <section class="px-4 py-24 sm:px-6 lg:px-8">
     <div appRevealOnScroll class="glass-card mx-auto max-w-4xl p-10 text-center sm:p-14">
-      <h2 class="text-3xl font-bold sm:text-4xl">Your financial future starts with understanding where you are today.</h2>
-      <p class="mx-auto mt-4 max-w-xl text-black/60 dark:text-white/60">Track your money. Understand your progress. Build your future.</p>
+      <h2 class="text-3xl font-bold sm:text-4xl">Make space for your wellbeing and your future.</h2>
+      <p class="mx-auto mt-4 max-w-xl text-black/60 dark:text-white/60">Build daily routines. Understand your finances. Keep your progress in view.</p>
       <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
         <a routerLink="/auth/register" class="rounded-xl bg-primary px-6 py-3 font-semibold text-white shadow-glass transition hover:opacity-90">Get Started Free →</a>
         <a routerLink="/auth/login" class="rounded-xl border border-black/10 px-6 py-3 font-semibold dark:border-white/15">Sign In</a>
@@ -531,12 +669,13 @@
           <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white"><mat-icon class="!text-lg">account_balance_wallet</mat-icon></span>
           {{ appName }}
         </p>
-        <p class="mt-3 max-w-xs text-sm text-black/55 dark:text-white/55">Your personal financial command center.</p>
+        <p class="mt-3 max-w-xs text-sm text-black/55 dark:text-white/55">Your personal health and finance tracker.</p>
       </div>
       <div>
         <p class="text-sm font-semibold">Product</p>
         <ul class="mt-3 space-y-2 text-sm text-black/60 dark:text-white/60">
           <li><a href="#features" class="hover:text-primary">Features</a></li>
+          <li><a href="#news" class="hover:text-primary">Market News</a></li>
           <li><a href="#pricing" class="hover:text-primary">Pricing</a></li>
           <li><a href="#security" class="hover:text-primary">Security</a></li>
         </ul>
