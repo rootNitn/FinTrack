@@ -10,6 +10,7 @@ import { env } from "./config/env";
 import { logger } from "./config/logger";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler";
 import { apiRouter } from "./modules/router";
+import { NEWS_IMAGE_HOSTS } from "./modules/news/news.feeds";
 
 // Populated only when the Angular build output is present alongside the backend (see §10 of
 // PROJECT_OVERVIEW.md) — lets a single free host serve both the API and the SPA from one origin.
@@ -18,6 +19,7 @@ const hasFrontendBuild = fs.existsSync(path.join(frontendDistPath, "index.html")
 
 export function createApp(): Express {
   const app = express();
+  if (env.TRUST_PROXY) app.set("trust proxy", env.TRUST_PROXY);
 
   app.use(
     helmet({
@@ -30,9 +32,16 @@ export function createApp(): Express {
             "https://www.googleapis.com",
             "https://fonts.googleapis.com",
             "https://fonts.gstatic.com",
+            // Razorpay Checkout (plan upgrades) talks to these hosts.
+            "https://api.razorpay.com",
+            "https://lumberjack.razorpay.com",
+            "https://lumberjack-metrics.razorpay.com",
           ],
-          frameSrc: ["'self'", "https://accounts.google.com"],
-          scriptSrc: ["'self'", "https://accounts.google.com"],
+          frameSrc: ["'self'", "https://accounts.google.com", "https://api.razorpay.com", "https://checkout.razorpay.com"],
+          scriptSrc: ["'self'", "https://accounts.google.com", "https://checkout.razorpay.com"],
+          // Google profile pictures (avatarUrl for Google sign-in users), Razorpay's checkout assets and the publisher
+          // image CDNs that Market News article pictures come from.
+          imgSrc: ["'self'", "data:", "https://lh3.googleusercontent.com", "https://*.razorpay.com", ...NEWS_IMAGE_HOSTS.map((host) => `https://${host}`)],
         },
       },
     })
@@ -64,7 +73,10 @@ export function createApp(): Express {
   app.use(cookieParser());
   app.use(pinoHttp({ logger, autoLogging: env.NODE_ENV !== "test" }));
 
-  app.get("/health", (_req, res) => {
+  app.get("/health", (req, res, next) => {
+    // The Angular app also has a /health route (Health Tracker). A browser navigation or refresh
+    // asks for HTML and must get the SPA; the platform health probe and API clients get JSON.
+    if (hasFrontendBuild && req.accepts(["json", "html"]) === "html") return next();
     res.json({ success: true, status: "ok", timestamp: new Date().toISOString() });
   });
 
@@ -74,8 +86,8 @@ export function createApp(): Express {
   if (hasFrontendBuild) {
     app.use(express.static(frontendDistPath));
     // SPA fallback: any non-API, non-upload GET request resolves to index.html so Angular's
-    // client-side router can handle the route.
-    app.get(/^\/(?!api|uploads|health).*/, (_req, res) => {
+    // client-side router can handle the route (including /health/vitals, /health/medications …).
+    app.get(/^\/(?!api(?:\/|$)|uploads(?:\/|$)).*/, (_req, res) => {
       res.sendFile(path.join(frontendDistPath, "index.html"));
     });
   }
